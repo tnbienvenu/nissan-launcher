@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton lecture : même forme, bleu plus profond et liseré glacier -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ripple">
     <item>
-        <shape android:shape="oval">
-            <solid android:color="@color/accent_dark" />
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#FF2A64AE"
+                android:endColor="@color/accent_dark" />
+            <stroke android:width="1dp" android:color="#99A8D4FF" />
+            <corners android:radius="@dimen/corner_button" />
         </shape>
     </item>
 </ripple>

@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tiroir d'applications -->
+<!-- Tiroir d'applications — NTG Chrome. Dimensions selon la hauteur d'écran (values / values-h460dp). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_main"
+    android:focusableInTouchMode="true"
     android:orientation="vertical"
     android:padding="@dimen/screen_padding">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="@dimen/search_height"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -32,7 +33,7 @@
         <ImageButton
             android:id="@+id/btnClose"
             style="@style/MediaButton"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/card_gap"
             android:contentDescription="@string/close"
             android:src="@drawable/ic_close" />
     </LinearLayout>
@@ -41,13 +42,14 @@
         android:id="@+id/grid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/card_gap"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:columnWidth="@dimen/drawer_column"
-        android:horizontalSpacing="8dp"
+        android:horizontalSpacing="@dimen/card_gap"
         android:listSelector="@android:color/transparent"
         android:numColumns="auto_fit"
+        android:scrollbars="none"
         android:stretchMode="columnWidth"
-        android:verticalSpacing="8dp" />
+        android:verticalSpacing="@dimen/card_gap" />
 </LinearLayout>

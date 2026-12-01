@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tuile favorite COMPLÈTE (maquette NTG Chrome) : icône à gauche avec halo, libellé à droite.
+     Largeur / hauteur / poids / marges imposés par MainActivity.buildFavorites(). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_fav"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/fav_min_height"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp">
+
+    <ImageView
+        android:id="@+id/favIcon"
+        android:layout_width="@dimen/fav_icon"
+        android:layout_height="@dimen/fav_icon"
+        android:background="@drawable/bg_icon_glow"
+        android:contentDescription="@null"
+        android:padding="2dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/favLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_fav" />
+</LinearLayout>

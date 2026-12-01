@@ -1,13 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de l'application : écran chrome à courbe (motif « launcher » de la collection) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <!-- Fond rond bleu nuit -->
-    <path android:fillColor="#FF13294B"
-        android:pathData="M24,2a22,22 0,1 1,0 44a22,22 0,1 1,0 -44z" />
-    <!-- Anneau bleu pastel -->
-    <path android:fillColor="#00000000" android:strokeColor="#FF7DB9FF" android:strokeWidth="2"
-        android:pathData="M24,6a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z" />
-    <!-- Grille 2x2 -->
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M15,15h7v7h-7zM26,15h7v7h-7zM15,26h7v7h-7zM26,26h7v7h-7z" />
+    <path android:pathData="M24,1a23,23 0,1 1,0 46a23,23 0,1 1,0 -46z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="0" android:startY="1" android:endX="0" android:endY="47">
+                <item android:offset="0" android:color="#FF1E4D8C" />
+                <item android:offset="1" android:color="#FF050C19" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Cadre d'écran chrome -->
+    <path android:fillType="evenOdd"
+        android:pathData="M11,13h26v18H11zM13.2,15.2v13.6h21.6V15.2z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="0" android:startY="13" android:endX="0" android:endY="31">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.55" android:color="#FFD7E6F5" />
+                <item android:offset="1" android:color="#FF8FA6C2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Courbe glacier -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFA8D4FF"
+        android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M15.5,26l5,-6l4,4l7.5,-7" />
+    <!-- Pied -->
+    <path android:fillColor="#FFD7E6F5" android:pathData="M18,34h12v2.2H18z" />
 </vector>

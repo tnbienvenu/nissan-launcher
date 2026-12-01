@@ -1,25 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Dimensions COMPACTES : écrans de hauteur < 460 dp
+     (800×480 mdpi ou hdpi, 1024×600 hdpi, 1280×720 xhdpi…).
+     Budget mini visé : 533×320 dp (800×480 en hdpi). Zones tactiles ≥ 64 dp. -->
 <resources>
-    <dimen name="screen_padding">14dp</dimen>
-    <dimen name="card_gap">8dp</dimen>
-    <dimen name="card_padding">18dp</dimen>
-    <dimen name="tile_margin">5dp</dimen>
-    <dimen name="corner_card">24dp</dimen>
-    <dimen name="corner_tile">18dp</dimen>
+    <dimen name="screen_padding">8dp</dimen>
+    <dimen name="card_gap">6dp</dimen>
+    <dimen name="card_padding">10dp</dimen>
+    <!-- Marge appliquée par le code autour de chaque tuile favorite -->
+    <dimen name="tile_margin">3dp</dimen>
+    <dimen name="corner_card">18dp</dimen>
+    <dimen name="corner_tile">14dp</dimen>
+    <dimen name="corner_button">18dp</dimen>
 
-    <dimen name="text_clock">68sp</dimen>
-    <dimen name="text_date">20sp</dimen>
-    <dimen name="text_weather">20sp</dimen>
-    <dimen name="text_weather_icon">30sp</dimen>
-    <dimen name="text_title">22sp</dimen>
-    <dimen name="text_body">18sp</dimen>
-    <dimen name="text_small">14sp</dimen>
+    <dimen name="text_clock">40sp</dimen>
+    <dimen name="text_date">13sp</dimen>
+    <dimen name="text_weather">13sp</dimen>
+    <dimen name="text_weather_icon">14sp</dimen>
+    <dimen name="text_title">17sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_small">12sp</dimen>
+    <dimen name="text_fav">14sp</dimen>
 
-    <dimen name="album_art">112dp</dimen>
+    <dimen name="clock_min_width">130dp</dimen>
+    <dimen name="album_art">56dp</dimen>
     <dimen name="media_button">64dp</dimen>
-    <dimen name="media_button_main">76dp</dimen>
-    <dimen name="fav_icon">52dp</dimen>
-    <dimen name="dock_height">68dp</dimen>
-    <dimen name="drawer_column">120dp</dimen>
-    <dimen name="drawer_icon">60dp</dimen>
+    <dimen name="media_button_main">64dp</dimen>
+    <dimen name="media_icon_padding">18dp</dimen>
+    <dimen name="fav_icon">34dp</dimen>
+    <dimen name="fav_min_height">64dp</dimen>
+    <dimen name="dock_height">64dp</dimen>
+    <dimen name="dock_width">160dp</dimen>
+    <dimen name="dock_icon">26dp</dimen>
+
+    <dimen name="search_height">64dp</dimen>
+    <dimen name="drawer_column">104dp</dimen>
+    <dimen name="drawer_icon">44dp</dimen>
+    <dimen name="drawer_tile_min_height">96dp</dimen>
 </resources>

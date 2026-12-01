@@ -27,15 +27,29 @@
 
 Pour revenir à l'écran d'accueil d'origine : *Paramètres → Applications par défaut → Application d'accueil*.
 
-## Modifier le design (ChatGPT)
+## Tests visuels et captures
 
-Tout l'aspect visuel est dans `app/src/main/res/` :
+À chaque envoi sur GitHub, le workflow **« Tests visuels (API 24-33) »** lance trois émulateurs (Android 7, 10 et 13).
+
+Sur chacun, il prend des captures réelles de l'accueil et du tiroir :
+- en 800×480, 1024×600 et 1280×720 ;
+- avec plusieurs densités d'écran ;
+- avec la police à 100 % et à 130 %.
+
+Il vérifie aussi que toutes les zones tactiles font au moins 64 dp.
+
+Pour récupérer les résultats : onglet **Actions** → l'exécution → **Summary** pour le rapport, et **Artifacts** pour les captures (`captures-api24`, `-api29`, `-api33`). Le détail des contrôles et des réserves est dans `AUDIT.md`.
+
+## Modifier le design
+
+Thème actuel : **NTG Chrome**. Tout l'aspect visuel est dans `app/src/main/res/`, avec deux paliers choisis automatiquement selon la hauteur de l'écran :
 
 | Dossier | Contenu |
 |---|---|
-| `layout/` | `activity_main.xml` (accueil), `activity_drawer.xml` (tiroir), `item_favorite.xml`, `item_app.xml` |
-| `drawable/` | fonds (`bg_*`) et icônes (`ic_*`) |
-| `values/` | `colors.xml`, `dimens.xml`, `styles.xml`, `strings.xml` |
+| `layout/` + `values/` | version **compacte** (écrans de moins de 460 dp de haut) |
+| `layout-h460dp/` + `values-h460dp/` | version **complète** (maquette NTG Chrome) |
+| `drawable/` | fonds (`bg_*`) et icônes métalliques (`ic_*`) |
+| `values/` | `colors.xml` (palette), `styles.xml`, `strings.xml` |
 
 Règle à respecter : **garder tous les `android:id`** et leur type de vue (TextClock, ImageView, ImageButton, LinearLayout, EditText, GridView), sinon l'app plante au démarrage. Le code Kotlin (`app/src/main/java/`) n'a pas à être modifié.
 

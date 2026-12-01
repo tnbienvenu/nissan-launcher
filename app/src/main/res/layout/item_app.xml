@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Case du tiroir d'applications -->
+<!-- Case du tiroir — grande tuile verre bleu (maquette NTG Chrome) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="120dp"
+    android:layout_height="wrap_content"
     android:background="@drawable/bg_tile"
     android:gravity="center"
+    android:minHeight="@dimen/drawer_tile_min_height"
     android:orientation="vertical"
     android:padding="8dp">
 
@@ -22,7 +23,7 @@
         android:layout_marginTop="8dp"
         android:ellipsize="end"
         android:gravity="center"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="@color/text_primary"
         android:textSize="@dimen/text_small" />
 </LinearLayout>

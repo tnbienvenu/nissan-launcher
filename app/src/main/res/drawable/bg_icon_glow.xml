@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halo lumineux sous les icônes favorites -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.85"
+        android:gradientRadius="34dp"
+        android:startColor="@color/glow"
+        android:endColor="#00A8D4FF"
+        android:type="radial" />
+</shape>
