@@ -2,6 +2,7 @@ package com.optimum.nissanlauncher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
@@ -14,13 +15,18 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.graphics.drawable.Drawable
 
 class MainActivity : Activity() {
 
@@ -30,6 +36,8 @@ class MainActivity : Activity() {
         private const val WEATHER_REFRESH_MS = 30L * 60 * 1000
         private const val KEY_INIT = "init_done"
         private const val KEY_LAST_MEDIA = "last_media_pkg"
+        private const val REQ_IMPORT_ICON = 41
+        private const val STATE_PENDING_SLOT = "pending_icon_slot"
         private fun favKey(slot: Int) = "fav_$slot"
 
         /** Applications proposées par défaut au premier lancement (si installées). */
@@ -44,7 +52,11 @@ class MainActivity : Activity() {
     }
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var store: FavoriteStore
     private val handler = Handler(Looper.getMainLooper())
+
+    /** Emplacement en attente d'une image du sélecteur de fichiers (-1 = aucun). */
+    private var pendingIconSlot = -1
 
     // Vues
     private lateinit var weatherIcon: TextView
@@ -84,9 +96,12 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- cycle de vie
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = getSharedPreferences("launcher", MODE_PRIVATE)
+        store = FavoriteStore(this, prefs)
+        pendingIconSlot = savedInstanceState?.getInt(STATE_PENDING_SLOT, -1) ?: -1
 
         weatherIcon = findViewById(R.id.weatherIcon)
         weatherText = findViewById(R.id.weatherText)
@@ -100,8 +115,12 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnApps).setOnClickListener {
             startActivity(Intent(this, AppDrawerActivity::class.java))
         }
-        findViewById<View>(R.id.btnSettings).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_SETTINGS))
+        findViewById<View>(R.id.btnSettings).apply {
+            setOnClickListener { showLauncherMenu() }
+            setOnLongClickListener {
+                openAndroidSettings()
+                true
+            }
         }
 
         findViewById<View>(R.id.btnPrev).setOnClickListener {
@@ -207,44 +226,250 @@ class MainActivity : Activity() {
     private fun bindFavorite(tile: View, slot: Int) {
         val icon = tile.findViewById<ImageView>(R.id.favIcon)
         val label = tile.findViewById<TextView>(R.id.favLabel)
-        val pkg = prefs.getString(favKey(slot), null)
+        val pkg = store.packageAt(slot)
         val entry = pkg?.let { Apps.info(this, it) }
 
         if (entry != null) {
-            icon.setImageDrawable(entry.icon)
-            label.text = entry.label
+            icon.setImageDrawable(store.displayIcon(slot, entry))
+            label.text = store.displayLabel(slot, entry)
             tile.alpha = 1f
             tile.setOnClickListener {
                 if (!Apps.launch(this, entry.packageName)) toast(getString(R.string.launch_failed))
+            }
+            tile.setOnLongClickListener {
+                showEditMenu(slot, entry)
+                true
             }
         } else {
             icon.setImageResource(R.drawable.ic_add)
             label.setText(R.string.add_shortcut)
             tile.alpha = 0.6f
             tile.setOnClickListener { pickFavorite(slot) }
-        }
-        tile.setOnLongClickListener {
-            pickFavorite(slot)
-            true
+            tile.setOnLongClickListener {
+                pickFavorite(slot)
+                true
+            }
         }
     }
+
+    private fun dialog() = AlertDialog.Builder(this, R.style.LauncherDialog)
 
     private fun pickFavorite(slot: Int) {
         val apps = Apps.list(this)
         val labels = (listOf<CharSequence>(getString(R.string.clear_shortcut)) +
             apps.map { it.label }).toTypedArray()
 
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+        dialog()
             .setTitle(getString(R.string.choose_shortcut, slot + 1))
             .setItems(labels) { _, which ->
-                val editor = prefs.edit()
-                if (which == 0) editor.remove(favKey(slot))
-                else editor.putString(favKey(slot), apps[which - 1].packageName)
-                editor.apply()
+                if (which == 0) store.clear(slot) else store.setApp(slot, apps[which - 1].packageName)
                 buildFavorites()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    // ---------------------------------------------------------------- édition d'un raccourci
+
+    /** Menu de l'appui long sur un raccourci rempli (à utiliser à l'arrêt). */
+    private fun showEditMenu(slot: Int, entry: AppEntry) {
+        val actions = mutableListOf<Pair<Int, () -> Unit>>(
+            R.string.edit_change_app to { pickFavorite(slot) },
+            R.string.edit_rename to { showRenameDialog(slot, entry) },
+            R.string.edit_choose_icon to { showIconChooser(slot, entry) },
+            R.string.edit_import_icon to { startIconImport(slot) }
+        )
+        if (store.hasCustomization(slot)) {
+            actions += R.string.edit_restore to {
+                store.resetCustomization(slot)
+                buildFavorites()
+            }
+        }
+        actions += R.string.edit_clear to {
+            store.clear(slot)
+            buildFavorites()
+        }
+
+        val labels = actions.map { getString(it.first) as CharSequence }.toTypedArray()
+        dialog()
+            .setTitle(getString(R.string.edit_title, store.displayLabel(slot, entry)))
+            .setItems(labels) { _, which -> actions[which].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showRenameDialog(slot: Int, entry: AppEntry) {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val input = EditText(this).apply {
+            setText(store.customLabel(slot) ?: entry.label)
+            hint = getString(R.string.rename_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setSingleLine(true)
+            textSize = 20f
+            minHeight = (64 * resources.displayMetrics.density).toInt()
+            setSelection(text.length)
+        }
+        val container = FrameLayout(this).apply {
+            setPadding(padding, padding / 2, padding, 0)
+            addView(input)
+        }
+        dialog()
+            .setTitle(R.string.edit_rename)
+            .setView(container)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val text = input.text.toString().trim()
+                store.setLabel(slot, if (text == entry.label) null else text)
+                buildFavorites()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showIconChooser(slot: Int, entry: AppEntry) {
+        data class Choice(val label: String, val icon: Drawable?, val action: () -> Unit)
+
+        val choices = mutableListOf(
+            Choice(getString(R.string.icon_original), entry.icon) { store.restoreOriginalIcon(slot) }
+        )
+        FavoriteStore.BUILTIN_ICONS.forEach { builtin ->
+            choices += Choice(getString(builtin.labelRes), getDrawable(builtin.drawableRes)) {
+                store.setBuiltinIcon(slot, builtin.key)
+            }
+        }
+
+        val adapter = object : ArrayAdapter<Choice>(this, R.layout.item_choice, choices) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = convertView ?: layoutInflater.inflate(R.layout.item_choice, parent, false)
+                val choice = choices[position]
+                view.findViewById<ImageView>(R.id.choiceIcon).setImageDrawable(choice.icon)
+                view.findViewById<TextView>(R.id.choiceLabel).text = choice.label
+                return view
+            }
+        }
+
+        dialog()
+            .setTitle(R.string.edit_choose_icon)
+            .setAdapter(adapter) { _, which ->
+                choices[which].action()
+                buildFavorites()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Ouvre le sélecteur de fichiers Android (pas de permission de stockage nécessaire). */
+    private fun startIconImport(slot: Int) {
+        pendingIconSlot = slot
+        val mimeTypes = arrayOf("image/png", "image/jpeg", "image/webp")
+        val openDocument = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("image/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+        val getContent = Intent(Intent.ACTION_GET_CONTENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("image/*")
+        try {
+            startActivityForResult(openDocument, REQ_IMPORT_ICON)
+        } catch (e: ActivityNotFoundException) {
+            try {
+                startActivityForResult(getContent, REQ_IMPORT_ICON)
+            } catch (e2: ActivityNotFoundException) {
+                pendingIconSlot = -1
+                toast(getString(R.string.picker_missing))
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_IMPORT_ICON) return
+        val slot = pendingIconSlot
+        pendingIconSlot = -1
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null || slot !in 0 until FAVORITE_SLOTS) return
+
+        Thread {
+            val result = store.importIcon(slot, uri)
+            handler.post {
+                toast(
+                    getString(
+                        when (result) {
+                            FavoriteStore.ImportResult.OK -> R.string.import_ok
+                            FavoriteStore.ImportResult.TOO_LARGE -> R.string.import_too_large
+                            FavoriteStore.ImportResult.INVALID -> R.string.import_invalid
+                            FavoriteStore.ImportResult.ERROR -> R.string.import_error
+                        }
+                    )
+                )
+                buildFavorites()
+            }
+        }.start()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_PENDING_SLOT, pendingIconSlot)
+    }
+
+    // ---------------------------------------------------------------- menu Paramètres
+
+    private fun showLauncherMenu() {
+        val current = ThemeManager.current(this)
+        val actions = listOf<Pair<CharSequence, () -> Unit>>(
+            getString(R.string.menu_theme, getString(current.labelRes)) to { showThemeChooser() },
+            getString(R.string.menu_reset_favorites) to { confirmResetFavorites() },
+            getString(R.string.menu_reset_theme) to {
+                if (ThemeManager.current(this).key != ThemeManager.THEMES[0].key) {
+                    ThemeManager.reset(this)
+                    recreate()
+                }
+            },
+            getString(R.string.menu_android_settings) to { openAndroidSettings() }
+        )
+        dialog()
+            .setTitle(R.string.menu_title)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showThemeChooser() {
+        val themes = ThemeManager.THEMES
+        val currentIndex = themes.indexOfFirst { it.key == ThemeManager.current(this).key }
+        val names = themes.map { getString(it.labelRes) as CharSequence }.toTypedArray()
+        dialog()
+            .setTitle(R.string.choose_theme)
+            .setSingleChoiceItems(names, currentIndex) { d, which ->
+                d.dismiss()
+                if (which != currentIndex) {
+                    ThemeManager.set(this, themes[which].key)
+                    recreate()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmResetFavorites() {
+        dialog()
+            .setTitle(R.string.menu_reset_favorites)
+            .setMessage(R.string.reset_confirm)
+            .setPositiveButton(R.string.reset) { _, _ ->
+                store.resetAll(FAVORITE_SLOTS)
+                prefs.edit().putBoolean(KEY_INIT, false).apply()
+                initDefaultFavorites()
+                buildFavorites()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openAndroidSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        } catch (e: ActivityNotFoundException) {
+            toast(getString(R.string.access_settings_missing))
+        }
     }
 
     // ---------------------------------------------------------------- musique

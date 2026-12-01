@@ -1,40 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Thème NTG Chrome (par défaut) : bleu nuit, chrome satiné, accent bleu glacier -->
+<!-- Les couleurs d'interface sont définies par thème dans styles.xml (attributs nl*,
+     lus via ?attr/…). Ne restent ici que les couleurs fixes hors thème. -->
 <resources>
-    <!-- Palette de référence du thème (collection Premium) -->
-    <color name="nl_bg">#FF050C19</color>
-    <color name="nl_end">#FF12448B</color>
-    <color name="nl_accent">#FFA8D4FF</color>
-    <color name="nl_text">#FFF4F8FF</color>
-    <color name="nl_secondary">#FFC2D5EB</color>
-    <color name="nl_tile">#FF132A49</color>
-
-    <!-- Fond -->
-    <color name="bg_top">@color/nl_bg</color>
-    <color name="bg_center">@color/nl_end</color>
-    <color name="bg_bottom">@color/nl_bg</color>
-
-    <!-- Cartes et tuiles -->
-    <color name="card_fill">#E6132A49</color>
-    <color name="card_fill_top">#F0183457</color>
-    <color name="card_stroke">#6688AACC</color>
-    <color name="card_highlight">#33FFFFFF</color>
-    <color name="tile_fill">#CC132A49</color>
-    <color name="fav_fill">#14FFFFFF</color>
-    <color name="ripple">#40A8CCFF</color>
-    <color name="glow">#4DA8D4FF</color>
-
-    <!-- Accent -->
-    <color name="accent">@color/nl_accent</color>
-    <color name="accent_dark">#FF1E5BA8</color>
-
-    <!-- Chrome (dégradés des icônes) -->
-    <color name="chrome_light">#FFFFFFFF</color>
-    <color name="chrome_mid">#FFD7E6F5</color>
-    <color name="chrome_dark">#FF8FA6C2</color>
-
-    <!-- Textes -->
-    <color name="text_primary">@color/nl_text</color>
-    <color name="text_secondary">@color/nl_secondary</color>
-    <color name="text_hint">#FFA9BFD8</color>
+    <!-- Ombre de l'horloge -->
+    <color name="clock_shadow">#80000814</color>
 </resources>

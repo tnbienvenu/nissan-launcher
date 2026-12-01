@@ -24,6 +24,6 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/nlText"
         android:textSize="@dimen/text_small" />
 </LinearLayout>

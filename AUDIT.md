@@ -78,23 +78,52 @@ Ces chiffres sont des estimations. Seules les captures du banc de test font foi.
 
 ## 5. Réserves
 
-1. **Aucune compilation ni capture réelle produite à ce stade.** L'atelier où ce travail a été fait n'a pas accès aux serveurs Android et Gradle. Les captures, le rapport tactile et l'APK sortent des workflows GitHub, au premier envoi sur le dépôt.
+1. **Pas d'APK ni de captures réelles à ce stade.** L'atelier où ce travail a été fait n'a pas accès aux serveurs Android et Gradle. Le Kotlin a été compilé (voir § 7), mais pas les ressources : AAPT2 n'a pas tourné. L'APK, les captures et le rapport tactile sortent des workflows GitHub, au premier envoi sur le dépôt.
 2. **Émulateurs ≠ AI Box.** La densité réelle de l'OttoAibox et la présence d'une barre de navigation déterminent le palier choisi. Une capture prise sur la voiture reste nécessaire.
 3. **Émojis météo** : leur rendu dépend de la police de l'appareil, et certains Android 7 les affichent en noir et blanc.
 4. **Effet métallique** : il est obtenu par aplats en dégradé, pas par un vrai rendu 3D (même limite que celle signalée par la collection).
 5. **Tuiles favorites à 130 % de police (palier complet)** : la marge de sécurité tombe à environ 3 dp au-dessus des 64 dp. À vérifier sur les captures.
 
-## 6. Phase 4 — périmètre Kotlin proposé (à valider avant tout code)
+## 6. Phase 4 (v1.2) — personnalisation et thèmes : réalisé
 
-À ajouter **sans changer le moteur existant** (liste, lancement, musique, météo) :
+**Moteur inchangé** : `Apps.kt`, `Weather.kt` et `MediaListenerService.kt` ne sont pas touchés. Dans `MainActivity`, le lancement, la musique et la météo restent identiques. Seuls changent l'affichage des tuiles, les menus et l'application du thème.
 
-1. **Menu d'édition** (appui long sur une tuile, à utiliser à l'arrêt). Il propose : changer l'app, renommer le libellé, choisir l'icône, importer une icône, rétablir l'icône d'origine, vider l'emplacement.
-2. **Libellé personnalisé** par tuile. Les préférences gardent le nom de paquet, le libellé et la source de l'icône.
-3. **Choix d'icône** parmi l'icône d'origine de l'application (toujours disponible) ou les icônes vectorielles du thème (navigation, musique, téléphone, vidéo, radio, véhicule, Bluetooth…).
-4. **Import d'icône personnelle** via le sélecteur de fichiers Android (SAF, sans permission de stockage) :
-   - copie dans le stockage interne de l'app ;
-   - refus des fichiers de plus de 2 Mo ;
-   - redimensionnement à 256 px maximum ;
-   - formats PNG, JPG et WebP.
-5. **Sélecteur des 6 thèmes** (NTG Chrome, MBUX Sapphire, Obsidian, Glacier, iOS Glass, Samsung Aurora) : le thème est appliqué au démarrage par des styles Android, avec un redémarrage de l'écran au changement. Point à trancher : dans les XML de la collection, les dégradés et icônes de chaque thème portent les mêmes noms de fichiers. Pour coexister dans un seul APK, ils devront être renommés par thème (ex. `bg_card_sapphire`) et sélectionnés via des attributs de thème. C'est faisable, mais cela touche tous les layouts.
-6. **Réinitialisation** (tous les favoris, ou le thème seul) et persistance dans SharedPreferences.
+| Fonction | Où | Détail |
+|---|---|---|
+| Menu d'édition | appui long sur une tuile remplie | titre « … — à utiliser à l'arrêt » ; actions : changer l'application, renommer, choisir une icône, importer une image, rétablir le nom et l'icône d'origine (si personnalisés), vider l'emplacement |
+| Libellé | `FavoriteStore.setLabel` | 40 caractères maximum ; vide = nom d'origine |
+| Icône | `FavoriteStore` | icône d'origine de l'app (toujours proposée en premier), ou 7 icônes vectorielles du thème : navigation, musique, téléphone, vidéo, radio, véhicule, Bluetooth |
+| Import d'image | sélecteur de fichiers Android | `ACTION_OPEN_DOCUMENT`, repli sur `ACTION_GET_CONTENT`, aucune permission de stockage ; voir les contrôles ci-dessous |
+| 6 thèmes | Paramètres → « Thème : … » | NTG Chrome, MBUX Sapphire, Obsidian, Glacier (clair), iOS Glass, Samsung Aurora ; l'écran redémarre au changement ; le tiroir suit le thème |
+| Réinitialisation | Paramètres | « Réinitialiser les raccourcis » (avec confirmation, supprime aussi les images importées) ; « Revenir au thème NTG Chrome » |
+| Persistance | SharedPreferences `launcher` | `fav_N` (clé historique inchangée), `favLabel_N`, `favIcon_N` (`theme:<clé>` ou `file:<nom>`), `theme` |
+
+**Contrôles de l'import d'image** :
+- taille déclarée **et** taille réellement lue limitées à 2 Mo ;
+- refus au-delà de 40 mégapixels ;
+- décodage sous-échantillonné, réduction à 256 px, enregistrement en PNG dans `files/icons/` ;
+- suppression de l'ancienne image au remplacement ;
+- import exécuté hors du thread principal.
+
+**Changement de comportement** : un appui sur **Paramètres** ouvre désormais le menu du launcher, et les Paramètres Android sont la dernière ligne de ce menu. Un **appui long** sur Paramètres ouvre directement les Paramètres Android.
+
+**Thèmes sans duplication de fichiers** : les six thèmes de la collection ont les mêmes formes et ne diffèrent que par leurs couleurs. Chaque thème est donc un style Android qui définit 24 couleurs (`values/attrs.xml`). Les fonds et icônes lisent ces couleurs via `?attr/…`. Il n'y a qu'un jeu de fichiers, sans renommage par thème. Les reflets métalliques des icônes sont des dégradés à couleurs fixes, superposés à une base aux couleurs du thème : ce montage évite les dégradés vectoriels thémés, moins sûrs sur Android 7. `ic_launcher` garde des couleurs fixes, car le système l'affiche hors du thème de l'app.
+
+## 7. Contrôles de la v1.2
+
+- **Compilation Kotlin réelle** : Kotlin 1.9.24, contre `android.jar` (API 29), avec une classe `R` générée à partir des ressources. 0 erreur, 2 avertissements cosmétiques (« cast inutile »).
+- **Ressources** :
+  - 39 XML bien formés ;
+  - aucune référence manquante (`@drawable`, `@string`, `@dimen`, `@style`, `?attr`) ;
+  - les 24 attributs sont définis dans le thème de base ;
+  - aucun `?attr` dans `ic_launcher` ni dans un dégradé vectoriel.
+- **Contrastes WCAG des 6 thèmes** (`scripts/contrast.py`, pire cas entre les deux bandes du fond) : tous conformes. Le minimum est 4,5:1 pour l'icône chrome de Glacier, au seuil exact de 3:1 requis pour une icône. L'indice de recherche de Glacier a été assombri pour passer de 4,2 à 5,7:1.
+- **Banc de test GitHub étendu** :
+  - capture de chacun des 6 thèmes en 1024×600 mdpi et en 800×480 hdpi ;
+  - capture du menu d'édition ouvert par appui long ;
+  - détection de plantage.
+
+**Réserves propres à la v1.2** :
+- les couleurs `?attr` dans les dégradés de formes (`GradientDrawable`) sont prises en charge depuis Android 5 ; leur rendu effectif sur Android 7 sera confirmé par les captures API 24 ;
+- le sélecteur de fichiers dépend de l'AI Box : certaines ROM d'autoradio n'en ont pas, et l'app l'indique alors par un message ;
+- les boîtes de dialogue restent sombres dans tous les thèmes, Glacier compris.

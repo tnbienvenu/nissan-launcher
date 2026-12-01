@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fond NTG Chrome : nuit profonde → bande bleue centrale → nuit, avec halo diffus -->
+<!-- Fond : nuit → bande centrale → nuit, avec halo diffus (couleurs du thème actif) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="@color/bg_top"
-                android:centerColor="@color/bg_center"
-                android:endColor="@color/bg_bottom"
+                android:startColor="?attr/nlBg"
+                android:centerColor="?attr/nlEnd"
+                android:endColor="?attr/nlBg"
                 android:type="linear" />
         </shape>
     </item>
@@ -17,7 +17,7 @@
                 android:centerX="0.5"
                 android:centerY="0.55"
                 android:gradientRadius="420dp"
-                android:startColor="#2E3D7FD1"
+                android:startColor="?attr/nlHalo"
                 android:endColor="#00000000"
                 android:type="radial" />
         </shape>

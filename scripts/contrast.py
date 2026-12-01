@@ -1,30 +1,36 @@
 #!/usr/bin/env python3
-"""Contrastes WCAG des couples texte / fond du thème (lit res/values/colors.xml).
+"""Contrastes WCAG des couples texte/fond et icône/fond, pour chacun des 6 thèmes.
 
-Les fonds semi-transparents sont composés sur le fond réel le plus clair
-(bande bleue centrale nl_end), donc le cas le plus défavorable.
+Lit res/values/styles.xml (attributs nl* de LauncherTheme et des Theme.Nissan.*).
+Les fonds semi-transparents sont composés sur la bande la plus contrastée
+défavorablement (nlEnd ou nlBg selon le thème) : c'est le cas le plus difficile.
 """
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-COLORS = Path(__file__).resolve().parent.parent / "app/src/main/res/values/colors.xml"
+STYLES = Path(__file__).resolve().parent.parent / "app/src/main/res/values/styles.xml"
 
 
-def load():
-    raw = dict(re.findall(r'<color name="(\w+)">([^<]+)</color>', COLORS.read_text(encoding="utf-8")))
+def load_themes():
+    root = ET.parse(STYLES).getroot()
+    styles = {}
+    for s in root.findall("style"):
+        items = {i.get("name"): (i.text or "").strip() for i in s.findall("item")}
+        styles[s.get("name")] = (s.get("parent"), {k: v for k, v in items.items() if k.startswith("nl")})
+    themes = {}
+    for name, (parent, items) in styles.items():
+        if not name.startswith("Theme.Nissan."):
+            continue
+        merged = dict(styles["LauncherTheme"][1])
+        merged.update(items)
+        themes[name.split(".")[-1]] = merged
+    return themes
 
-    def resolve(value):
-        while value.startswith("@color/"):
-            value = raw[value[7:]]
-        return value
 
-    return {k: resolve(v) for k, v in raw.items()}
-
-
-def argb(hex_color):
-    h = hex_color.lstrip("#")
-    if len(h) == 6:
-        h = "FF" + h
+def argb(c):
+    h = c.lstrip("#")
+    h = "FF" + h if len(h) == 6 else h
     return [int(h[i:i + 2], 16) for i in (0, 2, 4, 6)]
 
 
@@ -33,41 +39,48 @@ def over(top, bottom):
     return [255] + [round(top[i] * a + bottom[i] * (1 - a)) for i in (1, 2, 3)]
 
 
-def luminance(c):
-    def ch(v):
-        v /= 255
-        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
-    return 0.2126 * ch(c[1]) + 0.7152 * ch(c[2]) + 0.0722 * ch(c[3])
+def lum(c):
+    f = lambda v: (v / 255) / 12.92 if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
 
 
 def ratio(a, b):
-    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
-    return (la + 0.05) / (lb + 0.05)
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
 
 
 def main():
-    c = load()
-    worst_bg = argb(c["nl_end"])                       # bande la plus claire du fond
-    card = over(argb(c["card_fill"]), worst_bg)        # carte sur le fond
-    fav = over(argb(c["fav_fill"]), worst_bg)          # tuile favorite sur le fond
-    accent_btn = argb(c["accent_dark"])
-
-    pairs = [
-        ("Heure / titres sur carte", "text_primary", card, 4.5),
-        ("Date, artiste sur carte", "text_secondary", card, 4.5),
-        ("Source (accent) sur carte", "accent", card, 4.5),
-        ("Indice de recherche", "text_hint", card, 4.5),
-        ("Libellé favori sur fond", "text_primary", fav, 4.5),
-        ("Icône lecture sur bouton accent", "chrome_light", accent_btn, 3.0),
-    ]
-    print("| Couple | Rapport | Seuil | Verdict |")
-    print("|---|---|---|---|")
     failures = 0
-    for name, fg, bg, need in pairs:
-        r = ratio(over(argb(c[fg]), bg), bg)
-        ok = r >= need
-        failures += not ok
-        print(f"| {name} | {r:.1f}:1 | {need}:1 | {'✅' if ok else '❌'} |")
+    print("| Thème | Titres | Secondaire | Accent | Indice | Favori | Icône chrome | Lecture | Précédent/suivant |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for name, t in load_themes().items():
+        bands = [argb(t["nlBg"]), argb(t["nlEnd"])]
+
+        def worst(fg_key, bg_layers, need):
+            nonlocal failures
+            values = []
+            for band in bands:
+                bg = band
+                for layer in bg_layers:
+                    bg = over(argb(t[layer]), bg)
+                values.append(ratio(over(argb(t[fg_key]), bg), bg))
+            r = min(values)
+            ok = r >= need
+            failures += not ok
+            return f"{r:.1f} {'✅' if ok else '❌'}"
+
+        print("| " + " | ".join([
+            name,
+            worst("nlText", ["nlCard"], 4.5),
+            worst("nlSecondary", ["nlCard"], 4.5),
+            worst("nlAccent", ["nlCard"], 4.5),
+            worst("nlHint", ["nlCard"], 4.5),
+            worst("nlText", ["nlFavFill"], 4.5),
+            worst("nlIconBase", ["nlCard"], 3.0),
+            worst("nlOnAccent", ["nlAccentBottom"], 3.0),
+            worst("nlIconAccent", ["nlButtonBottom"], 3.0),
+        ]) + " |")
+    print(f"\nSeuils WCAG : 4,5:1 pour le texte, 3:1 pour les icônes. Échecs : {failures}")
     return failures
 
 

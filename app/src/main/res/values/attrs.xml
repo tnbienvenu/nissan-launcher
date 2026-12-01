@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs « thémables » : chaque thème (styles.xml) leur donne une valeur.
+     Les fonds, icônes et textes les lisent via ?attr/…, ce qui permet de changer
+     de thème sans dupliquer les fichiers. -->
+<resources>
+    <attr name="nlBg" format="color" />
+    <attr name="nlEnd" format="color" />
+    <attr name="nlAccent" format="color" />
+    <attr name="nlText" format="color" />
+    <attr name="nlSecondary" format="color" />
+    <attr name="nlHint" format="color" />
+    <attr name="nlCardTop" format="color" />
+    <attr name="nlCard" format="color" />
+    <attr name="nlStroke" format="color" />
+    <attr name="nlHighlight" format="color" />
+    <attr name="nlTile" format="color" />
+    <attr name="nlFavFill" format="color" />
+    <attr name="nlRipple" format="color" />
+    <attr name="nlGlow" format="color" />
+    <attr name="nlHalo" format="color" />
+    <attr name="nlButtonTop" format="color" />
+    <attr name="nlButtonBottom" format="color" />
+    <attr name="nlAccentTop" format="color" />
+    <attr name="nlAccentBottom" format="color" />
+    <attr name="nlAccentStroke" format="color" />
+    <attr name="nlOnAccent" format="color" />
+    <attr name="nlIconBase" format="color" />
+    <attr name="nlIconAccent" format="color" />
+    <attr name="nlIconShadow" format="color" />
+</resources>

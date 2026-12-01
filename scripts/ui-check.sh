@@ -91,6 +91,67 @@ PY
   done
 done
 
+# ---------- Les 6 thèmes (préférences écrites via run-as, APK de debug) ----------
+{
+  echo ""
+  echo "## Thèmes"
+  echo ""
+  echo "| Configuration | Résultat |"
+  echo "|---|---|"
+} >> "$REPORT"
+adb shell settings put system font_scale 1.0
+for cfg in 1024x600:160 800x480:240; do
+  SIZE=${cfg%%:*}; DPI=${cfg##*:}; W=${SIZE%%x*}; H=${SIZE##*x}
+  adb shell wm size "$SIZE"
+  adb shell wm density "$DPI"
+  for THEME in ntg_chrome mbux_sapphire obsidian glacier ios_glass samsung_aurora; do
+    TAG="theme_${THEME}_${SIZE}_${DPI}dpi"
+    adb shell am force-stop "$PKG"
+    printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="theme">%s</string>\n</map>\n' "$THEME" \
+      | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/launcher.xml'"
+    adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+    sleep 3
+    adb exec-out screencap -p > "$OUT/$TAG.png"
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/$TAG.xml" >/dev/null 2>&1
+    python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Thème $THEME · $SIZE · ${DPI} dpi" >> "$REPORT" \
+      || FAILS=$((FAILS + 1))
+  done
+done
+
+# ---------- Menu d'édition : appui long sur la 1re tuile favorite ----------
+adb shell wm size 1024x600
+adb shell wm density 160
+adb shell am force-stop "$PKG"
+adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+sleep 3
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb pull /sdcard/ui.xml "$OUT/edit_home.xml" >/dev/null 2>&1
+XY=$(python3 - "$OUT/edit_home.xml" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).getroot().iter("node"):
+    if n.get("resource-id", "").endswith(":id/favIcon"):
+        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+        print((a + c) // 2, (b + d) // 2)
+        break
+PY
+)
+if [ -n "$XY" ]; then
+  set -- $XY
+  adb shell input swipe "$1" "$2" "$1" "$2" 1200   # appui long
+  sleep 2
+  adb exec-out screencap -p > "$OUT/edit_menu.png"
+  echo "| Menu d'édition (appui long) | capture edit_menu.png |" >> "$REPORT"
+  adb shell input keyevent 4
+else
+  echo "| Menu d'édition | ⚠️ aucune tuile trouvée |" >> "$REPORT"
+fi
+if adb logcat -d -b crash | grep -q "$PKG"; then
+  adb logcat -d -b crash > "$OUT/crash_themes.txt"
+  echo "| Thèmes / édition | ❌ plantage, voir crash_themes.txt |" >> "$REPORT"
+  FAILS=$((FAILS + 1))
+fi
+
 adb shell settings put system font_scale 1.0
 adb shell wm size reset
 adb shell wm density reset

@@ -1,18 +1,173 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Thème de base = NTG Chrome. Sert aussi de thème de démarrage (manifeste). -->
     <style name="LauncherTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_main</item>
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:colorPrimary">@color/bg_top</item>
-        <item name="android:colorPrimaryDark">@color/bg_top</item>
-        <item name="android:statusBarColor">@color/bg_top</item>
-        <item name="android:navigationBarColor">@color/bg_top</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:colorAccent">?attr/nlAccent</item>
+        <item name="android:colorPrimary">?attr/nlBg</item>
+        <item name="android:colorPrimaryDark">?attr/nlBg</item>
+        <item name="android:statusBarColor">?attr/nlBg</item>
+        <item name="android:navigationBarColor">?attr/nlBg</item>
+        <item name="android:textColorPrimary">?attr/nlText</item>
+        <item name="android:textColorSecondary">?attr/nlSecondary</item>
         <item name="android:fontFamily">sans-serif</item>
+
+        <item name="nlBg">#FF050C19</item>
+        <item name="nlEnd">#FF12448B</item>
+        <item name="nlAccent">#FFA8D4FF</item>
+        <item name="nlText">#FFF4F8FF</item>
+        <item name="nlSecondary">#FFC2D5EB</item>
+        <item name="nlHint">#FF96AAC2</item>
+        <item name="nlCardTop">#F01F3552</item>
+        <item name="nlCard">#E6132A49</item>
+        <item name="nlStroke">#5CA8D4FF</item>
+        <item name="nlHighlight">#33FFFFFF</item>
+        <item name="nlTile">#CC132A49</item>
+        <item name="nlFavFill">#14FFFFFF</item>
+        <item name="nlRipple">#40A8D4FF</item>
+        <item name="nlGlow">#4DA8D4FF</item>
+        <item name="nlHalo">#2E4676B4</item>
+        <item name="nlButtonTop">#F0243956</item>
+        <item name="nlButtonBottom">#F00F223A</item>
+        <item name="nlAccentTop">#FF3F6FAE</item>
+        <item name="nlAccentBottom">#FF12448B</item>
+        <item name="nlAccentStroke">#99A8D4FF</item>
+        <item name="nlOnAccent">#FFCFE7FF</item>
+        <item name="nlIconBase">#FFECF6FF</item>
+        <item name="nlIconAccent">#FFA8D4FF</item>
+        <item name="nlIconShadow">#73000814</item>
     </style>
 
-    <!-- Boutons média : carré arrondi 64 dp, icône chrome non teintée -->
+    <!-- ===== Les 6 thèmes de la collection Premium ===== -->
+
+    <style name="Theme.Nissan.NtgChrome" parent="LauncherTheme" />
+
+    <style name="Theme.Nissan.MbuxSapphire" parent="LauncherTheme">
+        <item name="nlBg">#FF08101E</item>
+        <item name="nlEnd">#FF173861</item>
+        <item name="nlAccent">#FF90C6FF</item>
+        <item name="nlText">#FFF4F8FF</item>
+        <item name="nlSecondary">#FFB8CBE2</item>
+        <item name="nlHint">#FF92A7C0</item>
+        <item name="nlCardTop">#F02B4461</item>
+        <item name="nlCard">#E6203A59</item>
+        <item name="nlStroke">#5C90C6FF</item>
+        <item name="nlTile">#CC203A59</item>
+        <item name="nlRipple">#4090C6FF</item>
+        <item name="nlGlow">#4D90C6FF</item>
+        <item name="nlHalo">#2E416A98</item>
+        <item name="nlButtonTop">#F0304865</item>
+        <item name="nlButtonBottom">#F01A2E47</item>
+        <item name="nlAccentTop">#FF3B6390</item>
+        <item name="nlAccentBottom">#FF173861</item>
+        <item name="nlAccentStroke">#9990C6FF</item>
+        <item name="nlOnAccent">#FFC2E0FF</item>
+        <item name="nlIconBase">#FFE7F2FF</item>
+        <item name="nlIconAccent">#FF90C6FF</item>
+    </style>
+
+    <style name="Theme.Nissan.Obsidian" parent="LauncherTheme">
+        <item name="nlBg">#FF07090D</item>
+        <item name="nlEnd">#FF222A36</item>
+        <item name="nlAccent">#FFD0D9E5</item>
+        <item name="nlText">#FFF7F8FA</item>
+        <item name="nlSecondary">#FFB5C0CE</item>
+        <item name="nlHint">#FF919BA8</item>
+        <item name="nlCardTop">#F0303740</item>
+        <item name="nlCard">#E6252C36</item>
+        <item name="nlStroke">#5CD0D9E5</item>
+        <item name="nlTile">#CC252C36</item>
+        <item name="nlRipple">#40D0D9E5</item>
+        <item name="nlGlow">#4DD0D9E5</item>
+        <item name="nlHalo">#2E5F6773</item>
+        <item name="nlButtonTop">#F0343B44</item>
+        <item name="nlButtonBottom">#F01E232B</item>
+        <item name="nlAccentTop">#FF565E6A</item>
+        <item name="nlAccentBottom">#FF222A36</item>
+        <item name="nlAccentStroke">#99D0D9E5</item>
+        <item name="nlOnAccent">#FFE5EAF1</item>
+        <item name="nlIconBase">#FFF5F7F9</item>
+        <item name="nlIconAccent">#FFD0D9E5</item>
+    </style>
+
+    <!-- Glacier : seul thème clair -->
+    <style name="Theme.Nissan.Glacier" parent="LauncherTheme">
+        <item name="nlBg">#FFDDE8F3</item>
+        <item name="nlEnd">#FFF8FBFF</item>
+        <item name="nlAccent">#FF215D9F</item>
+        <item name="nlText">#FF10233B</item>
+        <item name="nlSecondary">#FF405A74</item>
+        <item name="nlHint">#FF4A5F75</item>
+        <item name="nlCardTop">#F2FFFFFF</item>
+        <item name="nlCard">#E6E8F1FA</item>
+        <item name="nlStroke">#4D215D9F</item>
+        <item name="nlHighlight">#CCFFFFFF</item>
+        <item name="nlTile">#E6E8F1FA</item>
+        <item name="nlFavFill">#1410233B</item>
+        <item name="nlRipple">#33215D9F</item>
+        <item name="nlGlow">#33215D9F</item>
+        <item name="nlHalo">#40FFFFFF</item>
+        <item name="nlButtonTop">#FFFFFFFF</item>
+        <item name="nlButtonBottom">#FFE8F1FA</item>
+        <item name="nlAccentTop">#FF3C70AB</item>
+        <item name="nlAccentBottom">#FF215D9F</item>
+        <item name="nlAccentStroke">#CC1A4A7F</item>
+        <item name="nlOnAccent">#FFFFFFFF</item>
+        <item name="nlIconBase">#FF526F8C</item>
+        <item name="nlIconAccent">#FF215D9F</item>
+        <item name="nlIconShadow">#33000814</item>
+    </style>
+
+    <style name="Theme.Nissan.IosGlass" parent="LauncherTheme">
+        <item name="nlBg">#FF151B3B</item>
+        <item name="nlEnd">#FF4B4270</item>
+        <item name="nlAccent">#FFC1D3FF</item>
+        <item name="nlText">#FFF8F7FF</item>
+        <item name="nlSecondary">#FFD4D0EF</item>
+        <item name="nlHint">#FFADAACB</item>
+        <item name="nlCardTop">#F0414468</item>
+        <item name="nlCard">#E6373A60</item>
+        <item name="nlStroke">#5CC1D3FF</item>
+        <item name="nlTile">#CC373A60</item>
+        <item name="nlRipple">#40C1D3FF</item>
+        <item name="nlGlow">#4DC1D3FF</item>
+        <item name="nlHalo">#2E7475A2</item>
+        <item name="nlButtonTop">#F045486B</item>
+        <item name="nlButtonBottom">#F02C2E4D</item>
+        <item name="nlAccentTop">#FF6E6E9B</item>
+        <item name="nlAccentBottom">#FF4B4270</item>
+        <item name="nlAccentStroke">#99C1D3FF</item>
+        <item name="nlOnAccent">#FFDDE7FF</item>
+        <item name="nlIconBase">#FFF1F5FF</item>
+        <item name="nlIconAccent">#FFC1D3FF</item>
+    </style>
+
+    <style name="Theme.Nissan.SamsungAurora" parent="LauncherTheme">
+        <item name="nlBg">#FF09201F</item>
+        <item name="nlEnd">#FF224C4B</item>
+        <item name="nlAccent">#FF9FE4CA</item>
+        <item name="nlText">#FFF3FFF9</item>
+        <item name="nlSecondary">#FFC1E1D7</item>
+        <item name="nlHint">#FF9AB9B1</item>
+        <item name="nlCardTop">#F02E4A49</item>
+        <item name="nlCard">#E623413F</item>
+        <item name="nlStroke">#5C9FE4CA</item>
+        <item name="nlTile">#CC23413F</item>
+        <item name="nlRipple">#409FE4CA</item>
+        <item name="nlGlow">#4D9FE4CA</item>
+        <item name="nlHalo">#2E4E8177</item>
+        <item name="nlButtonTop">#F0324E4C</item>
+        <item name="nlButtonBottom">#F01C3432</item>
+        <item name="nlAccentTop">#FF487A71</item>
+        <item name="nlAccentBottom">#FF224C4B</item>
+        <item name="nlAccentStroke">#999FE4CA</item>
+        <item name="nlOnAccent">#FFCAF0E2</item>
+        <item name="nlIconBase">#FFEAF9F3</item>
+        <item name="nlIconAccent">#FF9FE4CA</item>
+    </style>
+
+    <!-- ===== Styles de composants ===== -->
+
     <style name="MediaButton">
         <item name="android:layout_width">@dimen/media_button</item>
         <item name="android:layout_height">@dimen/media_button</item>
@@ -23,7 +178,6 @@
         <item name="android:padding">@dimen/media_icon_padding</item>
     </style>
 
-    <!-- Bouton de la barre du bas : icône + libellé -->
     <style name="DockButton">
         <item name="android:layout_height">@dimen/dock_height</item>
         <item name="android:minHeight">64dp</item>
@@ -42,7 +196,12 @@
         <item name="android:layout_marginStart">12dp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">?attr/nlText</item>
         <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <!-- Boîtes de dialogue : sombres, accent du thème -->
+    <style name="LauncherDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFA8D4FF</item>
     </style>
 </resources>

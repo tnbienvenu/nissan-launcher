@@ -11,8 +11,8 @@ android {
         applicationId = "com.optimum.nissanlauncher"
         minSdk = 24          // Android 7 et plus (AI Box : Android 10 à 13)
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     buildTypes {

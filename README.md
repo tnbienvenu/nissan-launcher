@@ -6,9 +6,25 @@
 
 - **Horloge, date et météo** (Abidjan, actualisée toutes les 30 minutes, sans clé API).
 - **Widget musique** : pochette, titre, artiste, boutons précédent / lecture-pause / suivant. Fonctionne avec Nissan Média, Spotify, YouTube Music, VLC, etc.
-- **6 raccourcis favoris** : appui = ouvrir l'app ; appui long = changer ou vider le raccourci. Au premier lancement, les apps « Nissan… » puis Maps, Waze, VLC, YouTube, Spotify, Chrome sont placées automatiquement si elles sont installées.
+- **6 raccourcis favoris** : appui = ouvrir l'app ; appui long = menu de personnalisation. Au premier lancement, les apps « Nissan… » puis Maps, Waze, VLC, YouTube, Spotify, Chrome sont placées automatiquement si elles sont installées.
 - **Tiroir d'applications** avec recherche (appui long sur une app = infos de l'app).
 - Bouton **Paramètres** Android.
+
+## Personnaliser (à l'arrêt)
+
+- **Appui long sur un raccourci** ouvre un menu pour :
+  - changer l'application ;
+  - renommer la tuile ;
+  - choisir une icône (celle d'origine de l'app ou l'une des 7 icônes du thème) ;
+  - importer une image depuis la carte SD ou une clé USB (2 Mo maximum) ;
+  - revenir à l'origine ;
+  - vider l'emplacement.
+- **Paramètres** (barre du bas) ouvre un menu pour :
+  - choisir le **thème** parmi 6 : NTG Chrome, MBUX Sapphire, Obsidian, Glacier (clair), iOS Glass, Samsung Aurora ;
+  - réinitialiser les raccourcis ;
+  - revenir au thème par défaut ;
+  - ouvrir les Paramètres Android.
+- Un **appui long sur Paramètres** ouvre directement les Paramètres Android.
 
 ## Obtenir l'APK (compilation automatique GitHub)
 

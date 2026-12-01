@@ -34,10 +34,10 @@
                 android:fontFamily="sans-serif-light"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:shadowColor="#80000814"
+                android:shadowColor="@color/clock_shadow"
                 android:shadowDy="2"
                 android:shadowRadius="4"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/nlText"
                 android:textSize="@dimen/text_clock" />
 
             <TextClock
@@ -49,7 +49,7 @@
                 android:format12Hour="EEEE d MMMM"
                 android:format24Hour="EEEE d MMMM"
                 android:maxLines="1"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/nlSecondary"
                 android:textSize="@dimen/text_date" />
 
             <LinearLayout
@@ -75,7 +75,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/weather_loading"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/nlText"
                     android:textSize="@dimen/text_weather" />
             </LinearLayout>
         </LinearLayout>
@@ -116,7 +116,7 @@
                     android:letterSpacing="0.08"
                     android:maxLines="1"
                     android:textAllCaps="true"
-                    android:textColor="@color/accent"
+                    android:textColor="?attr/nlAccent"
                     android:textSize="@dimen/text_small" />
 
                 <TextView
@@ -127,7 +127,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/media_idle_title"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/nlText"
                     android:textSize="@dimen/text_title" />
 
                 <TextView
@@ -136,7 +136,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/nlSecondary"
                     android:textSize="@dimen/text_body" />
 
                 <LinearLayout

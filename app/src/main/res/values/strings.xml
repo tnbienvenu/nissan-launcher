@@ -26,4 +26,47 @@
     <string name="play_pause">Lecture / pause</string>
     <string name="next">Suivant</string>
     <string name="album_art">Pochette</string>
+
+    <!-- Menu d'édition d'un raccourci (appui long) -->
+    <string name="edit_title">%1$s — à utiliser à l\'arrêt</string>
+    <string name="edit_change_app">Changer l\'application</string>
+    <string name="edit_rename">Renommer</string>
+    <string name="edit_choose_icon">Choisir une icône</string>
+    <string name="edit_import_icon">Importer une image…</string>
+    <string name="edit_restore">Rétablir le nom et l\'icône d\'origine</string>
+    <string name="edit_clear">Vider l\'emplacement</string>
+    <string name="rename_hint">Laisser vide pour le nom d\'origine</string>
+    <string name="icon_original">Icône d\'origine de l\'application</string>
+    <string name="ok">OK</string>
+
+    <string name="icon_nav">Navigation</string>
+    <string name="icon_music">Musique</string>
+    <string name="icon_phone">Téléphone</string>
+    <string name="icon_video">Vidéo</string>
+    <string name="icon_radio">Radio</string>
+    <string name="icon_car">Véhicule</string>
+    <string name="icon_bluetooth">Bluetooth</string>
+
+    <string name="import_ok">Icône importée</string>
+    <string name="import_too_large">Image trop lourde (2 Mo maximum)</string>
+    <string name="import_invalid">Ce fichier n\'est pas une image lisible</string>
+    <string name="import_error">Import impossible</string>
+    <string name="picker_missing">Aucun sélecteur de fichiers sur cet appareil</string>
+
+    <!-- Menu Paramètres -->
+    <string name="menu_title">Nissan Launcher</string>
+    <string name="menu_theme">Thème : %1$s</string>
+    <string name="menu_reset_favorites">Réinitialiser les raccourcis</string>
+    <string name="menu_reset_theme">Revenir au thème NTG Chrome</string>
+    <string name="menu_android_settings">Paramètres Android</string>
+    <string name="reset_confirm">Les 6 raccourcis, leurs noms et leurs icônes personnalisées seront remis à zéro.</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="choose_theme">Choisir un thème</string>
+
+    <string name="theme_ntg_chrome">NTG Chrome</string>
+    <string name="theme_mbux_sapphire">MBUX Sapphire</string>
+    <string name="theme_obsidian">Obsidian</string>
+    <string name="theme_glacier">Glacier (clair)</string>
+    <string name="theme_ios_glass">iOS Glass</string>
+    <string name="theme_samsung_aurora">Samsung Aurora</string>
 </resources>
