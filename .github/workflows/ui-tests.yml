@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   ui:
     runs-on: ubuntu-latest
@@ -64,3 +67,13 @@ jobs:
           path: |
             ui-report/
             contrast.md
+
+      - name: Publier les captures (branche captures-api${{ matrix.api-level }})
+        if: always()
+        run: |
+          mkdir -p ui-report && cp -f contrast.md ui-report/ 2>/dev/null || true
+          cd ui-report
+          git init -q -b captures
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Captures API ${{ matrix.api-level }} — ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:refs/heads/captures-api${{ matrix.api-level }}
