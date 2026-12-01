@@ -36,11 +36,11 @@
 | Palier | Dossiers | Écrans concernés (exemples) | Mise en page |
 |---|---|---|---|
 | Compact | `layout/`, `values/` | 800×480 en hdpi (533×320 dp), 1024×600 en hdpi/tvdpi, 1280×720 en xhdpi | horloge + carte musique en ligne ; favoris 2×3 + colonne Applications/Paramètres |
-| Complet | `layout-h460dp/`, `values-h460dp/` | 1024×600 en mdpi, 1280×720 en mdpi/tvdpi | maquette NTG Chrome fidèle |
+| Complet | `layout-h500dp/`, `values-h500dp/` | 1024×600 en mdpi, 1280×720 en mdpi/tvdpi | maquette NTG Chrome fidèle |
 
 **Budget de hauteur estimé** :
 - Palier compact (533×320 dp) : rangées favorites d'environ 100 dp, ou 89 dp avec une police à 130 %.
-- Palier complet (460 dp) : rangées d'environ 86 dp, ou 77 dp avec une police à 130 %.
+- Palier complet (500 dp) : rangées d'environ 86 dp, ou 77 dp avec une police à 130 %.
 
 Ces chiffres sont des estimations. Seules les captures du banc de test font foi.
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dimensions COMPACTES : écrans de hauteur < 460 dp
+<!-- Dimensions COMPACTES : écrans de hauteur < 500 dp
      (800×480 mdpi ou hdpi, 1024×600 hdpi, 1280×720 xhdpi…).
      Budget mini visé : 533×320 dp (800×480 en hdpi). Zones tactiles ≥ 64 dp. -->
 <resources>
@@ -12,7 +12,7 @@
     <dimen name="corner_tile">14dp</dimen>
     <dimen name="corner_button">18dp</dimen>
 
-    <dimen name="text_clock">40sp</dimen>
+    <dimen name="text_clock">36sp</dimen>
     <dimen name="text_date">13sp</dimen>
     <dimen name="text_weather">13sp</dimen>
     <dimen name="text_weather_icon">14sp</dimen>
@@ -21,8 +21,8 @@
     <dimen name="text_small">12sp</dimen>
     <dimen name="text_fav">14sp</dimen>
 
-    <dimen name="clock_min_width">130dp</dimen>
-    <dimen name="album_art">56dp</dimen>
+    <dimen name="clock_min_width">110dp</dimen>
+    <dimen name="album_art">48dp</dimen>
     <dimen name="media_button">64dp</dimen>
     <dimen name="media_button_main">64dp</dimen>
     <dimen name="media_icon_padding">18dp</dimen>

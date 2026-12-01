@@ -62,8 +62,8 @@ Thème actuel : **NTG Chrome**. Tout l'aspect visuel est dans `app/src/main/res/
 
 | Dossier | Contenu |
 |---|---|
-| `layout/` + `values/` | version **compacte** (écrans de moins de 460 dp de haut) |
-| `layout-h460dp/` + `values-h460dp/` | version **complète** (maquette NTG Chrome) |
+| `layout/` + `values/` | version **compacte** (écrans de moins de 500 dp de haut) |
+| `layout-h500dp/` + `values-h500dp/` | version **complète** (maquette NTG Chrome) |
 | `drawable/` | fonds (`bg_*`) et icônes métalliques (`ic_*`) |
 | `values/` | `colors.xml` (palette), `styles.xml`, `strings.xml` |
 

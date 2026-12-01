@@ -15,6 +15,10 @@ FAILS=0
 echo "# API $API" > "$REPORT"
 echo "" >> "$REPORT"
 
+# Orientation figée : sans cela certains émulateurs restent en portrait
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 0
+
 adb install -r -g "$APK" || { echo "Installation impossible" >> "$REPORT"; exit 1; }
 
 # Accès aux notifications : le widget musique s'affiche dans son état réel

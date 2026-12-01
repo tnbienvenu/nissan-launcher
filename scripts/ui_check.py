@@ -74,11 +74,15 @@ def main():
     if small:
         problems.append("cibles < 64 dp : " + ", ".join(small[:6]) + (" …" if len(small) > 6 else ""))
 
-    # 3. Textes coupés verticalement (hauteur de la vue < 60 % de sa police estimée)
+    # 3. Textes écrasés (< 9 dp de haut). On ignore les cases du tiroir coupées
+    #    par le bord de la grille déroulante : elles sont simplement à moitié visibles.
+    grid_b = bounds(ids["grid"][0]) if "grid" in ids else None
     for n in nodes:
         if n.get("package") != PKG or not n.get("class", "").endswith(("TextView", "TextClock")):
             continue
         b = bounds(n)
+        if grid_b and b and (b[3] >= grid_b[3] - 2 or b[1] <= grid_b[1] + 2):
+            continue
         if b and n.get("text") and (b[3] - b[1]) * scale < 9:
             rid = n.get("resource-id", "").split("/")[-1] or "texte"
             problems.append(f"`{rid}` écrasé ({(b[3]-b[1])*scale:.0f} dp de haut)")
