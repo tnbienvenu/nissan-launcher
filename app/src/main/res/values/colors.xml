@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond bleu nuit -->
+    <color name="bg_top">#FF0A1628</color>
+    <color name="bg_bottom">#FF13294B</color>
+    <!-- Cartes « verre » -->
+    <color name="card_fill">#1FFFFFFF</color>
+    <color name="card_stroke">#334FA8FF</color>
+    <color name="tile_fill">#14FFFFFF</color>
+    <color name="ripple">#404FA8FF</color>
+    <!-- Accent bleu pastel -->
+    <color name="accent">#FF7DB9FF</color>
+    <color name="accent_dark">#FF2F6FC4</color>
+    <!-- Textes -->
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#B3DCE8FF</color>
+    <color name="text_hint">#80DCE8FF</color>
+</resources>

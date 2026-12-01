@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nissan Launcher</string>
+
+    <string name="weather_loading">Météo…</string>
+    <string name="weather_unavailable">Météo indisponible</string>
+    <string name="weather_format">%1$d °C · %2$s</string>
+
+    <string name="media_idle_title">Aucune lecture en cours</string>
+    <string name="media_idle_subtitle">Touchez pour ouvrir votre lecteur</string>
+    <string name="media_access_title">Widget musique</string>
+    <string name="media_access_subtitle">Touchez ici puis autorisez « Nissan Launcher » dans l\'accès aux notifications</string>
+    <string name="media_unknown">Titre inconnu</string>
+
+    <string name="add_shortcut">Ajouter</string>
+    <string name="clear_shortcut">✕  Vider cet emplacement</string>
+    <string name="choose_shortcut">Raccourci %1$d</string>
+    <string name="launch_failed">Impossible d\'ouvrir l\'application</string>
+    <string name="access_settings_missing">Réglage introuvable sur cet appareil</string>
+
+    <string name="apps">Applications</string>
+    <string name="settings">Paramètres</string>
+    <string name="search_hint">Rechercher une application</string>
+    <string name="close">Fermer</string>
+    <string name="previous">Précédent</string>
+    <string name="play_pause">Lecture / pause</string>
+    <string name="next">Suivant</string>
+    <string name="album_art">Pochette</string>
+</resources>

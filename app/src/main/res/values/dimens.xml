@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">14dp</dimen>
+    <dimen name="card_gap">8dp</dimen>
+    <dimen name="card_padding">18dp</dimen>
+    <dimen name="tile_margin">5dp</dimen>
+    <dimen name="corner_card">24dp</dimen>
+    <dimen name="corner_tile">18dp</dimen>
+
+    <dimen name="text_clock">68sp</dimen>
+    <dimen name="text_date">20sp</dimen>
+    <dimen name="text_weather">20sp</dimen>
+    <dimen name="text_weather_icon">30sp</dimen>
+    <dimen name="text_title">22sp</dimen>
+    <dimen name="text_body">18sp</dimen>
+    <dimen name="text_small">14sp</dimen>
+
+    <dimen name="album_art">112dp</dimen>
+    <dimen name="media_button">64dp</dimen>
+    <dimen name="media_button_main">76dp</dimen>
+    <dimen name="fav_icon">52dp</dimen>
+    <dimen name="dock_height">68dp</dimen>
+    <dimen name="drawer_column">120dp</dimen>
+    <dimen name="drawer_icon">60dp</dimen>
+</resources>

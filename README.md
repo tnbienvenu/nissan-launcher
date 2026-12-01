@@ -1,0 +1,45 @@
+# Nissan Launcher
+
+Écran d'accueil Android pour l'AI Box OttoAibox P3 Pro branché sur l'écran 8 pouces de la Nissan Rogue 2021 (affichage paysage).
+
+## Ce que fait l'écran d'accueil
+
+- **Horloge, date et météo** (Abidjan, actualisée toutes les 30 minutes, sans clé API).
+- **Widget musique** : pochette, titre, artiste, boutons précédent / lecture-pause / suivant. Fonctionne avec Nissan Média, Spotify, YouTube Music, VLC, etc.
+- **6 raccourcis favoris** : appui = ouvrir l'app ; appui long = changer ou vider le raccourci. Au premier lancement, les apps « Nissan… » puis Maps, Waze, VLC, YouTube, Spotify, Chrome sont placées automatiquement si elles sont installées.
+- **Tiroir d'applications** avec recherche (appui long sur une app = infos de l'app).
+- Bouton **Paramètres** Android.
+
+## Obtenir l'APK (compilation automatique GitHub)
+
+1. Sur github.com, créer un dépôt privé **`nissan-launcher`**.
+2. Envoyer tous les fichiers de ce dossier (bouton *Add file → Upload files*, glisser le contenu du dossier).
+   - Le dossier `.github` est caché sur Mac/Windows : s'il n'apparaît pas dans le dépôt, créer le fichier à la main via *Add file → Create new file*, nom `.github/workflows/build-apk.yml`, et y coller le contenu du fichier fourni.
+3. Onglet **Actions** → « Compiler l'APK » se lance tout seul (environ 4 minutes). Sinon : *Run workflow*.
+4. Ouvrir l'exécution terminée (coche verte) → en bas, **Artifacts** → télécharger `NissanLauncher-apk` (fichier zip contenant `NissanLauncher.apk`).
+
+## Installer sur l'AI Box
+
+1. Copier `NissanLauncher.apk` sur la carte microSD ou une clé USB, l'ouvrir depuis le gestionnaire de fichiers de l'AI Box et autoriser l'installation.
+2. Appuyer sur le bouton **Accueil** → Android demande quel écran d'accueil utiliser → choisir **Nissan Launcher** puis **Toujours**.
+   - Si la question n'apparaît pas : *Paramètres → Applications → Applications par défaut → Application d'accueil → Nissan Launcher*.
+3. Toucher la **carte musique** → activer « Nissan Launcher » dans *Accès aux notifications* (obligatoire pour afficher la musique en cours).
+
+Pour revenir à l'écran d'accueil d'origine : *Paramètres → Applications par défaut → Application d'accueil*.
+
+## Modifier le design (ChatGPT)
+
+Tout l'aspect visuel est dans `app/src/main/res/` :
+
+| Dossier | Contenu |
+|---|---|
+| `layout/` | `activity_main.xml` (accueil), `activity_drawer.xml` (tiroir), `item_favorite.xml`, `item_app.xml` |
+| `drawable/` | fonds (`bg_*`) et icônes (`ic_*`) |
+| `values/` | `colors.xml`, `dimens.xml`, `styles.xml`, `strings.xml` |
+
+Règle à respecter : **garder tous les `android:id`** et leur type de vue (TextClock, ImageView, ImageButton, LinearLayout, EditText, GridView), sinon l'app plante au démarrage. Le code Kotlin (`app/src/main/java/`) n'a pas à être modifié.
+
+## Réglages dans le code
+
+- Position météo : `Weather.kt` (`LATITUDE`, `LONGITUDE`).
+- Applications favorites par défaut : `MainActivity.kt` (`DEFAULT_FAVORITES`).
