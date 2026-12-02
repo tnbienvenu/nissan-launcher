@@ -2,7 +2,7 @@
 <!-- Palier COMPACT : hauteur utile < 400 dp (ex. 800×480 en hdpi = 533×320 dp).
      Même structure que la maquette, en plus serré. Zones tactiles ≥ 64 dp. -->
 <resources>
-    <dimen name="screen_padding">8dp</dimen>
+    <dimen name="screen_padding">6dp</dimen>
     <dimen name="card_gap">6dp</dimen>
     <dimen name="card_padding">10dp</dimen>
     <!-- Marge appliquée par le code autour de chaque tuile favorite -->
@@ -32,7 +32,7 @@
     <dimen name="fav_icon_inset">9dp</dimen>
     <dimen name="fav_icon_inset_bottom">11dp</dimen>
     <dimen name="fav_padding">8dp</dimen>
-    <dimen name="dock_height">56dp</dimen>
+    <dimen name="dock_height">64dp</dimen>
     <dimen name="dock_icon">24dp</dimen>
 
     <dimen name="search_height">64dp</dimen>

@@ -11,6 +11,8 @@
         <item name="android:textColorPrimary">?attr/nlText</item>
         <item name="android:textColorSecondary">?attr/nlSecondary</item>
         <item name="android:fontFamily">sans-serif</item>
+        <!-- Plein écran : la barre d'état cachée ne laisse plus de bande vide en haut -->
+        <item name="android:windowFullscreen">true</item>
 
         <item name="nlBg">#FF050C19</item>
         <item name="nlEnd">#FF0C2F63</item>

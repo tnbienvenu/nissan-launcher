@@ -34,9 +34,6 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="2"
-        android:shadowColor="@color/clock_shadow"
-        android:shadowDy="1"
-        android:shadowRadius="3"
         android:textColor="?attr/nlText"
         android:textSize="@dimen/text_fav" />
 </LinearLayout>
