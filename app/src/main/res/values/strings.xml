@@ -4,7 +4,8 @@
 
     <string name="weather_loading">Météo…</string>
     <string name="weather_unavailable">Météo indisponible</string>
-    <string name="weather_format">%1$d °C · %2$s</string>
+    <!-- Compact : température seule ; les paliers moyen/grand ajoutent le libellé (values-h400dp) -->
+    <string name="weather_format" formatted="true">%1$d °C</string>
 
     <string name="media_idle_title">Aucune lecture en cours</string>
     <string name="media_idle_subtitle">Touchez pour ouvrir votre lecteur</string>

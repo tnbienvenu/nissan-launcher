@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tuile favorite COMPACTE : icône au-dessus du libellé.
+<!-- Tuile favorite (tous paliers) : écrin chromé 3D à gauche, libellé à droite, sans boîte.
+     L'icône (d'origine ou du thème) est posée dans l'écrin bg_icon_badge.
      Largeur / hauteur / poids / marges imposés par MainActivity.buildFavorites(). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
@@ -7,28 +8,35 @@
     android:background="@drawable/bg_fav"
     android:clickable="true"
     android:focusable="true"
-    android:gravity="center"
+    android:gravity="center_vertical"
     android:minHeight="@dimen/fav_min_height"
-    android:orientation="vertical"
-    android:padding="4dp">
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/fav_padding"
+    android:paddingEnd="6dp">
 
     <ImageView
         android:id="@+id/favIcon"
         android:layout_width="@dimen/fav_icon"
         android:layout_height="@dimen/fav_icon"
-        android:background="@drawable/bg_icon_glow"
+        android:background="@drawable/bg_icon_badge"
         android:contentDescription="@null"
-        android:padding="1dp"
+        android:paddingStart="@dimen/fav_icon_inset"
+        android:paddingEnd="@dimen/fav_icon_inset"
+        android:paddingTop="@dimen/fav_icon_inset"
+        android:paddingBottom="@dimen/fav_icon_inset_bottom"
         android:scaleType="fitCenter" />
 
     <TextView
         android:id="@+id/favLabel"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
         android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
+        android:maxLines="2"
+        android:shadowColor="@color/clock_shadow"
+        android:shadowDy="1"
+        android:shadowRadius="3"
         android:textColor="?attr/nlText"
         android:textSize="@dimen/text_fav" />
 </LinearLayout>

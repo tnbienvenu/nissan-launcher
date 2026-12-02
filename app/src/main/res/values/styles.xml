@@ -13,13 +13,13 @@
         <item name="android:fontFamily">sans-serif</item>
 
         <item name="nlBg">#FF050C19</item>
-        <item name="nlEnd">#FF12448B</item>
+        <item name="nlEnd">#FF0C2F63</item>
         <item name="nlAccent">#FFA8D4FF</item>
         <item name="nlText">#FFF4F8FF</item>
         <item name="nlSecondary">#FFC2D5EB</item>
         <item name="nlHint">#FF96AAC2</item>
-        <item name="nlCardTop">#F01F3552</item>
-        <item name="nlCard">#E6132A49</item>
+        <item name="nlCardTop">#F7182E4F</item>
+        <item name="nlCard">#F20E2140</item>
         <item name="nlStroke">#5CA8D4FF</item>
         <item name="nlHighlight">#33FFFFFF</item>
         <item name="nlTile">#CC132A49</item>
@@ -30,7 +30,7 @@
         <item name="nlButtonTop">#F0243956</item>
         <item name="nlButtonBottom">#F00F223A</item>
         <item name="nlAccentTop">#FF3F6FAE</item>
-        <item name="nlAccentBottom">#FF12448B</item>
+        <item name="nlAccentBottom">#FF0F3C7A</item>
         <item name="nlAccentStroke">#99A8D4FF</item>
         <item name="nlOnAccent">#FFCFE7FF</item>
         <item name="nlIconBase">#FFECF6FF</item>

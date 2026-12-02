@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Accueil COMPLET (hauteur ≥ 500 dp) — direction artistique NTG Chrome.
-     Contrats Kotlin : voir AUDIT.md (IDs et types inchangés). -->
+<!-- Accueil, paliers MOYEN et GRAND (hauteur utile ≥ 400 dp, dont l'AI Box de la Rogue).
+     Maquette NTG Chrome : horloge | musique, raccourcis 2×3 sans boîte, barre du bas.
+     Pas de fond sur la racine : le fond de fenêtre couvre tout l'écran, sans bande en haut.
+     Contrats Kotlin (IDs et types) inchangés : voir AUDIT.md. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_main"
     android:orientation="vertical"
     android:padding="@dimen/screen_padding">
 
@@ -12,6 +13,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/top_row_min_height"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -23,7 +25,10 @@
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:padding="@dimen/card_padding">
+            android:paddingStart="@dimen/card_padding"
+            android:paddingEnd="@dimen/card_padding"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <TextClock
                 android:id="@+id/clockTime"
@@ -55,7 +60,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -63,7 +68,7 @@
                     android:id="@+id/weatherIcon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     android:text="🌡️"
                     android:textSize="@dimen/text_weather_icon" />
 
@@ -83,15 +88,18 @@
         <LinearLayout
             android:id="@+id/mediaCard"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.6"
+            android:layout_height="match_parent"
+            android:layout_weight="1.7"
             android:layout_marginStart="@dimen/card_gap"
             android:background="@drawable/bg_card"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/card_padding">
+            android:paddingStart="@dimen/card_padding"
+            android:paddingEnd="@dimen/card_padding"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/mediaArt"
@@ -104,7 +112,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -123,7 +131,6 @@
                     android:id="@+id/mediaTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/media_idle_title"
@@ -142,7 +149,7 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -157,8 +164,8 @@
                         style="@style/MediaButton"
                         android:layout_width="@dimen/media_button_main"
                         android:layout_height="@dimen/media_button_main"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="12dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginEnd="10dp"
                         android:background="@drawable/bg_round_button_accent"
                         android:contentDescription="@string/play_pause"
                         android:src="@drawable/ic_play" />
@@ -173,7 +180,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ===== Favoris : 2 rangées × 3, construites par MainActivity ===== -->
+    <!-- ===== Raccourcis : 2 rangées × 3, construites par MainActivity ===== -->
     <LinearLayout
         android:id="@+id/favGrid"
         android:layout_width="match_parent"
@@ -194,6 +201,7 @@
             android:id="@+id/btnApps"
             style="@style/DockButton"
             android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1">
 
             <ImageView
@@ -211,6 +219,7 @@
             android:id="@+id/btnSettings"
             style="@style/DockButton"
             android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1">
 
             <ImageView

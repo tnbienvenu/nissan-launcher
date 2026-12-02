@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Accueil COMPACT (hauteur < 500 dp, budget mini 533×320 dp) — NTG Chrome.
-     Différences avec la version complète : date et météo plus petites,
-     commandes musique à droite de la carte, barre du bas en colonne
-     à droite des favoris. Mêmes IDs et mêmes types (voir AUDIT.md). -->
+<!-- Accueil, palier COMPACT (hauteur utile < 400 dp, mini 533×320 dp).
+     Même structure que la maquette en plus serré : date et météo sur une ligne,
+     commandes musique à droite de la carte. Pas de fond sur la racine.
+     Contrats Kotlin (IDs et types) inchangés : voir AUDIT.md. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_main"
     android:orientation="vertical"
     android:padding="@dimen/screen_padding">
 
@@ -14,17 +13,21 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/top_row_min_height"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:minWidth="@dimen/clock_min_width"
             android:layout_marginEnd="@dimen/card_gap"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:padding="@dimen/card_padding">
+            android:paddingStart="@dimen/card_padding"
+            android:paddingEnd="@dimen/card_padding"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <TextClock
                 android:id="@+id/clockTime"
@@ -38,29 +41,28 @@
                 android:textColor="?attr/nlText"
                 android:textSize="@dimen/text_clock" />
 
-            <TextClock
-                android:id="@+id/clockDate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:format12Hour="EEE d MMM"
-                android:format24Hour="EEE d MMM"
-                android:maxLines="1"
-                android:textColor="?attr/nlSecondary"
-                android:textSize="@dimen/text_date" />
-
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <TextClock
+                    android:id="@+id/clockDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="EEE d MMM"
+                    android:format24Hour="EEE d MMM"
+                    android:maxLines="1"
+                    android:textColor="?attr/nlSecondary"
+                    android:textSize="@dimen/text_date" />
 
                 <TextView
                     android:id="@+id/weatherIcon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="3dp"
                     android:text="🌡️"
                     android:textSize="@dimen/text_weather_icon" />
 
@@ -68,9 +70,7 @@
                     android:id="@+id/weatherText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
                     android:maxLines="1"
-                    android:maxWidth="100dp"
                     android:text="@string/weather_loading"
                     android:textColor="?attr/nlText"
                     android:textSize="@dimen/text_weather" />
@@ -87,7 +87,8 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/card_padding">
+            android:paddingStart="@dimen/card_padding"
+            android:paddingEnd="6dp">
 
             <ImageView
                 android:id="@+id/mediaArt"
@@ -100,8 +101,8 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -144,8 +145,8 @@
             <ImageButton
                 android:id="@+id/btnPlay"
                 style="@style/MediaButton"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
                 android:background="@drawable/bg_round_button_accent"
                 android:contentDescription="@string/play_pause"
                 android:src="@drawable/ic_play" />
@@ -158,65 +159,57 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ===== Favoris (2×3, construits par MainActivity) | barre en colonne ===== -->
+    <!-- ===== Raccourcis : 2 rangées × 3, construites par MainActivity ===== -->
     <LinearLayout
+        android:id="@+id/favGrid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/card_gap"
+        android:layout_marginBottom="@dimen/card_gap"
         android:layout_weight="1"
+        android:orientation="vertical" />
+
+    <!-- ===== Barre du bas ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dock_height"
+        android:background="@drawable/bg_card"
         android:orientation="horizontal">
 
         <LinearLayout
-            android:id="@+id/favGrid"
+            android:id="@+id/btnApps"
+            style="@style/DockButton"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical" />
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="@dimen/dock_icon"
+                android:layout_height="@dimen/dock_icon"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_apps" />
+
+            <TextView
+                style="@style/DockLabel"
+                android:text="@string/apps" />
+        </LinearLayout>
 
         <LinearLayout
-            android:layout_width="@dimen/dock_width"
+            android:id="@+id/btnSettings"
+            style="@style/DockButton"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/card_gap"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:layout_weight="1">
 
-            <LinearLayout
-                android:id="@+id/btnApps"
-                style="@style/DockButton"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1">
+            <ImageView
+                android:layout_width="@dimen/dock_icon"
+                android:layout_height="@dimen/dock_icon"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_settings" />
 
-                <ImageView
-                    android:layout_width="@dimen/dock_icon"
-                    android:layout_height="@dimen/dock_icon"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_apps" />
-
-                <TextView
-                    style="@style/DockLabel"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/apps" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/btnSettings"
-                style="@style/DockButton"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1">
-
-                <ImageView
-                    android:layout_width="@dimen/dock_icon"
-                    android:layout_height="@dimen/dock_icon"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_settings" />
-
-                <TextView
-                    style="@style/DockLabel"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/settings" />
-            </LinearLayout>
+            <TextView
+                style="@style/DockLabel"
+                android:text="@string/settings" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

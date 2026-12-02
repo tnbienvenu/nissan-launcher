@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tiroir d'applications — NTG Chrome. Dimensions selon la hauteur d'écran (values / values-h500dp). -->
+<!-- Tiroir d'applications — NTG Chrome. Dimensions selon la hauteur d'écran (values / values-h400dp / values-h540dp). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_main"
     android:focusableInTouchMode="true"
     android:orientation="vertical"
     android:padding="@dimen/screen_padding">

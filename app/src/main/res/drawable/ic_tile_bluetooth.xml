@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icône de tuile « Bluetooth » -->
+<!-- Bluetooth — chrome 3D (généré par scripts/gen_icons.py, ne pas éditer à la main) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <group android:translateY="0.5">
-        <path android:fillColor="?attr/nlIconShadow"
-            android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
+    <group android:translateY="0.7">
+        <path android:fillColor="?attr/nlIconShadow" android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
     </group>
-    <path android:fillColor="?attr/nlIconAccent"
-        android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
+    <path android:fillColor="?attr/nlIconAccent" android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
     <path android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="2" android:endX="0" android:endY="22">
-                <item android:offset="0" android:color="#8CFFFFFF" />
-                <item android:offset="0.5" android:color="#00FFFFFF" />
-                <item android:offset="1" android:color="#2E000000" />
+                <item android:offset="0.0" android:color="#B3FFFFFF" />
+                <item android:offset="0.44" android:color="#26FFFFFF" />
+                <item android:offset="0.5" android:color="#66000814" />
+                <item android:offset="0.6" android:color="#26000814" />
+                <item android:offset="0.86" android:color="#0DFFFFFF" />
+                <item android:offset="1.0" android:color="#59FFFFFF" />
             </gradient>
         </aapt:attr>
     </path>
+    <path android:fillColor="#00000000" android:strokeColor="#59000814" android:strokeWidth="0.3" android:strokeLineJoin="round" android:pathData="M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z" />
 </vector>

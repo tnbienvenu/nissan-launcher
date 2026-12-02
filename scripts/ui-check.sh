@@ -104,7 +104,7 @@ done
   echo "|---|---|"
 } >> "$REPORT"
 adb shell settings put system font_scale 1.0
-for cfg in 1024x600:160 800x480:240; do
+for cfg in 1280x720:240 800x480:240; do
   SIZE=${cfg%%:*}; DPI=${cfg##*:}; W=${SIZE%%x*}; H=${SIZE##*x}
   adb shell wm size "$SIZE"
   adb shell wm density "$DPI"
@@ -124,8 +124,8 @@ for cfg in 1024x600:160 800x480:240; do
 done
 
 # ---------- Menu d'édition : appui long sur la 1re tuile favorite ----------
-adb shell wm size 1024x600
-adb shell wm density 160
+adb shell wm size 1280x720
+adb shell wm density 240
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
 sleep 3
