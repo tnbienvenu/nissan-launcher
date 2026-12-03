@@ -9,12 +9,12 @@
             <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif-light" android:includeFontPadding="false"
                 android:textColor="?attr/nlText" android:textSize="@dimen/text_clock_xl" />
+            <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
+                android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
-                <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
-                    android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
                 <TextView android:id="@+id/weatherIcon" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp" android:text="🌡️" android:textSize="@dimen/text_sec" />
+                    android:layout_marginEnd="4dp" android:text="🌡️" android:textSize="@dimen/text_sec" />
                 <TextView android:id="@+id/weatherText" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:maxLines="1" android:text="@string/weather_loading" android:textColor="?attr/nlText" android:textSize="@dimen/text_sec" />
             </LinearLayout>

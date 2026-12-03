@@ -50,12 +50,20 @@ def window_linear(name, angle=270):
 
 
 def window_blobs(name, blobs):
-    items = ['  <item><shape android:shape="rectangle"><solid android:color="?attr/nlBg" /></shape></item>']
-    for attr, cx, cy, r in blobs:
-        items.append(f'  <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="{cx}" '
-                     f'android:centerY="{cy}" android:gradientRadius="{r}" android:startColor="?attr/{attr}" '
-                     f'android:endColor="#00000000" /></shape></item>')
-    w(name, f'<layer-list {A}>\n' + "\n".join(items) + "\n</layer-list>")
+    """Fond à taches de couleur : une version jour et une version nuit à couleurs FIXES.
+    Android 7 perd le rayon d'un dégradé radial dont la couleur vient du thème (?attr) et plante."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gen_themes", Path(__file__).with_name("gen_themes.py"))
+    themes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(themes)
+    fam = {"ios_window": "Ios", "aurora_window": "Aurora"}[name]
+    for mode, colors in themes.T[fam].items():
+        items = [f'  <item><shape android:shape="rectangle"><solid android:color="{colors["nlBg"]}" /></shape></item>']
+        for attr, cx, cy, r in blobs:
+            items.append(f'  <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="{cx}" '
+                         f'android:centerY="{cy}" android:gradientRadius="{r}" android:startColor="{colors[attr]}" '
+                         f'android:endColor="#00000000" /></shape></item>')
+        w(f"{name}_{mode.lower()}", f'<layer-list {A}>\n' + "\n".join(items) + "\n</layer-list>")
 
 
 def hline(name, color_attr, height="2dp"):
@@ -80,7 +88,7 @@ w("mbux_panel", ripple(rect(grad=("?attr/nlCardTop", "?attr/nlCard"), stroke="?a
 w("mbux_tile", ripple(rect(fill="?attr/nlTile", stroke="?attr/nlStroke", radius="@dimen/corner_m")))
 w("mbux_btn", oval_ripple(rect(fill="#00000000", stroke="?attr/nlStroke", sw="1.5dp")))
 w("mbux_btn_main", f'''<ripple {A} android:color="?attr/nlRipple">
-  <item><shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="40dp" android:startColor="?attr/nlAccentTop" android:endColor="?attr/nlAccentBottom" /><stroke android:width="2dp" android:color="?attr/nlAccent" /></shape></item>
+  <item><shape android:shape="oval"><gradient android:angle="270" android:startColor="?attr/nlAccentTop" android:endColor="?attr/nlAccentBottom" /><stroke android:width="2dp" android:color="?attr/nlAccent" /></shape></item>
 </ripple>''')
 w("mbux_pill", ripple(rect(fill="#00000000", stroke="?attr/nlStroke", sw="1.5dp", radius="@dimen/dock_h_half")))
 hline("mbux_ambient", "nlAmbient", "2dp")

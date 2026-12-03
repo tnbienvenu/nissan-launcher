@@ -144,7 +144,7 @@ for cfg in 800x480:240 800x480:160 1024x600:160 1280x720:240; do
       set_prefs "$THEME" "$MODE"
       adb logcat -c
       adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-      sleep 3
+      sleep 4
       snap "$TAG"
       python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Thème $THEME $MODE · $SIZE · ${DPI} dpi" >> "$REPORT" \
         || FAILS=$((FAILS + 1))

@@ -33,7 +33,7 @@ def clock(size, font="sans-serif-light", gravity="start", color="?attr/nlText", 
           date_size="@dimen/text_main", date_color="?attr/nlSecondary", weather_color="?attr/nlText", date_first=False,
           weather=True, date_letter="0"):
     sh = ('\n        android:shadowColor="#66000814" android:shadowDy="2" android:shadowRadius="5"' if shadow else "")
-    caps = ' android:textAllCaps="true"' if date_caps else ""
+    caps = ' android:textAllCaps="true" android:fontFamily="sans-serif"' if date_caps else ""
     t = f'''    <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="{gravity}" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="{font}"
         android:includeFontPadding="false" android:maxLines="1" android:textColor="{color}" android:textSize="{size}"{sh} />'''
@@ -205,7 +205,7 @@ def mbux():
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                     <TextView android:id="@+id/mediaSource" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                         android:maxLines="1" android:ellipsize="end" android:textAllCaps="true" android:letterSpacing="0.15"
-                        android:textColor="?attr/nlAccent" android:textSize="@dimen/text_small" />
+                        android:fontFamily="sans-serif-medium" android:textColor="?attr/nlAccent" android:textSize="@dimen/text_small" />
                     <TextView android:id="@+id/mediaPosition" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" android:visibility="gone" />
                     <TextView android:id="@+id/mediaDuration" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -397,12 +397,12 @@ def compact(fam):
             <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif-light" android:includeFontPadding="false"
                 android:textColor="?attr/nlText" android:textSize="@dimen/text_clock_xl" />
+            <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
+                android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
-                    android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
                 <TextView android:id="@+id/weatherIcon" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp" android:text="🌡️" android:textSize="@dimen/text_sec" />
+                    android:layout_marginEnd="4dp" android:text="🌡️" android:textSize="@dimen/text_sec" />
                 <TextView android:id="@+id/weatherText" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:maxLines="1" android:text="@string/weather_loading" android:textColor="?attr/nlText" android:textSize="@dimen/text_sec" />
             </LinearLayout>

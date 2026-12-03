@@ -2,7 +2,6 @@
 <!-- Généré par scripts/gen_themes.py — 6 thèmes × jour/nuit. Ne pas éditer à la main. -->
 <resources>
     <style name="Theme.Nissan.Base" parent="android:Theme.Material.NoActionBar">
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:colorAccent">?attr/nlAccent</item>
         <item name="android:colorPrimary">?attr/nlBg</item>
@@ -314,7 +313,7 @@
     </style>
 
     <style name="Theme.Nissan.Ios.Jour" parent="Theme.Nissan.Base">
-        <item name="android:windowBackground">@drawable/ios_window</item>
+        <item name="android:windowBackground">@drawable/ios_window_jour</item>
         <item name="nlBgTop">#FFEEF3FF</item>
         <item name="nlEnd">#FFEEF3FF</item>
         <item name="nlBg">#FFEEF3FF</item>
@@ -351,7 +350,7 @@
         <item name="nlAmbient">#00000000</item>
     </style>
     <style name="Theme.Nissan.Ios.Nuit" parent="Theme.Nissan.Base">
-        <item name="android:windowBackground">@drawable/ios_window</item>
+        <item name="android:windowBackground">@drawable/ios_window_nuit</item>
         <item name="nlBgTop">#FF0A1024</item>
         <item name="nlEnd">#FF0A1024</item>
         <item name="nlBg">#FF0A1024</item>
@@ -389,7 +388,7 @@
     </style>
 
     <style name="Theme.Nissan.Aurora.Jour" parent="Theme.Nissan.Base">
-        <item name="android:windowBackground">@drawable/aurora_window</item>
+        <item name="android:windowBackground">@drawable/aurora_window_jour</item>
         <item name="nlBgTop">#FFDFF3F0</item>
         <item name="nlEnd">#FFDFF3F0</item>
         <item name="nlBg">#FFDFF3F0</item>
@@ -426,7 +425,7 @@
         <item name="nlAmbient">#00000000</item>
     </style>
     <style name="Theme.Nissan.Aurora.Nuit" parent="Theme.Nissan.Base">
-        <item name="android:windowBackground">@drawable/aurora_window</item>
+        <item name="android:windowBackground">@drawable/aurora_window_nuit</item>
         <item name="nlBgTop">#FF06171C</item>
         <item name="nlEnd">#FF06171C</item>
         <item name="nlBg">#FF06171C</item>

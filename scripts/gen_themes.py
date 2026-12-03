@@ -156,7 +156,6 @@ def main():
            "<!-- Généré par scripts/gen_themes.py — 6 thèmes × jour/nuit. Ne pas éditer à la main. -->",
            "<resources>",
            '    <style name="Theme.Nissan.Base" parent="android:Theme.Material.NoActionBar">',
-           '        <item name="android:fontFamily">sans-serif</item>',
            '        <item name="android:windowFullscreen">true</item>',
            '        <item name="android:colorAccent">?attr/nlAccent</item>',
            '        <item name="android:colorPrimary">?attr/nlBg</item>',
@@ -173,7 +172,8 @@ def main():
             missing = [a for a in ATTRS if a not in vals]
             assert not missing, (fam, mode, missing)
             out.append(f'    <style name="Theme.Nissan.{fam}.{mode}" parent="Theme.Nissan.Base">')
-            out.append(f'        <item name="android:windowBackground">@drawable/{FAMILY_FILE[fam]}_window</item>')
+            window = FAMILY_FILE[fam] + "_window" + (f"_{mode.lower()}" if fam in ("Ios", "Aurora") else "")
+            out.append(f'        <item name="android:windowBackground">@drawable/{window}</item>')
             for a in ATTRS:
                 out.append(f'        <item name="{a}">{vals[a]}</item>')
             out.append("    </style>")
