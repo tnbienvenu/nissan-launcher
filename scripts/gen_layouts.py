@@ -150,7 +150,7 @@ def ntg():
 {texts()}
 {progress(times=False, margin_top="4dp")}
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-{buttons("ntg_btn", "ntg_btn_main", margin_top="2dp")}
+{buttons("ntg_btn", "ntg_btn_main", margin_top="0dp")}
                     <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                     <TextView android:id="@+id/mediaPosition" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" android:visibility="gone" />

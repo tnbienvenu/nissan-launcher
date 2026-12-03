@@ -27,6 +27,16 @@ done
 
 adb install -r -g "$APK" || { echo "Installation impossible" >> "$REPORT"; exit 1; }
 
+# Nissan Launcher devient l'écran d'accueil par défaut, et le launcher d'origine de l'émulateur
+# est désactivé : sinon il peut reprendre la main ou afficher « … ne répond pas » par-dessus.
+adb shell cmd package set-home-activity "$PKG/.MainActivity" >/dev/null 2>&1 || true
+for STOCK in com.google.android.apps.nexuslauncher com.android.launcher3; do
+  adb shell pm disable-user --user 0 "$STOCK" >/dev/null 2>&1 || true
+done
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
+adb shell input keyevent 3
+sleep 2
+
 # Accès aux notifications : le widget musique s'affiche dans son état réel
 adb shell cmd notification allow_listener "$PKG/$PKG.MediaListenerService" >/dev/null 2>&1 || true
 

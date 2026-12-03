@@ -1,4 +1,4 @@
-# Nissan Launcher 1.1 — intégration NTG Chrome : audit, contrôles et réserves
+# Nissan Launcher — audit, contrôles et réserves (v1.1 à v1.4)
 
 ## 1. Contrats préservés (vérifiés automatiquement sur toutes les variantes de layout)
 
@@ -127,3 +127,33 @@ Ces chiffres sont des estimations. Seules les captures du banc de test font foi.
 - les couleurs `?attr` dans les dégradés de formes (`GradientDrawable`) sont prises en charge depuis Android 5 ; leur rendu effectif sur Android 7 sera confirmé par les captures API 24 ;
 - le sélecteur de fichiers dépend de l'AI Box : certaines ROM d'autoradio n'en ont pas, et l'app l'indique alors par un message ;
 - les boîtes de dialogue restent sombres dans tous les thèmes, Glacier compris.
+
+## 8. v1.4 — six identités graphiques (maquettes validées)
+
+**Moteur inchangé** : `Apps.kt`, `Weather.kt`, `MediaListenerService.kt` ; lancement, musique, météo, import d'image et préférences historiques (`fav_N`, `favLabel_N`, `favIcon_N`, `theme`) conservés.
+
+| Changement | Où | Détail |
+|---|---|---|
+| Une mise en page par thème | `layout-h400dp/` et `layout/activity_main_<thème>.xml`, `item_fav_<thème>.xml` | générées par `scripts/gen_layouts.py` ; les 15 vues exigées par le code sont présentes partout (contrôle automatique) |
+| Jour / nuit | `ThemeManager`, 12 styles | préférence `day_night` : automatique (jour 6 h 30 – 18 h 30, vérifié chaque minute sur l'accueil), jour ou nuit ; Paramètres → « Mode d'affichage » |
+| Colonnes des favoris | `values*/integers.xml` | 6 en une rangée (NTG, Obsidian, Aurora) ou 2 × 3 (MBUX, Glacier, iOS), selon la maquette |
+| Icônes NTG | `drawable-nodpi/ntg_*.png` | les 25 PNG fournis, copiés octet pour octet, affichés en `fitCenter`, sans écrin ni teinte |
+| Icônes automatiques | `FavoriteStore` | `favIcon_N` absent = icône du thème associée à l'application (PNG en NTG, pictogramme ailleurs), sinon icône de l'app ; `app` et `ntg:<nom>` = choix explicites, qui ne changent jamais avec le thème |
+| Sélecteur d'icônes | grille | icône de l'application, automatique, 25 PNG NTG, 7 pictogrammes ; le choix actuel est encadré |
+| Progression | `MainActivity.renderProgress` | position et durée lues dans `PlaybackState` et `METADATA_KEY_DURATION`, mises à jour chaque seconde pendant la lecture ; masquées si le lecteur ne donne pas la durée |
+| Français | `attachBaseContext` | date et jours en français quelle que soit la langue de l'AI Box |
+| Favoris de démonstration | 1re installation | Nissan Média, Google Maps, Waze, VLC, YouTube, Google Chrome (s'ils sont installés) ; une installation existante n'est pas modifiée |
+
+**Retiré à la demande** : pagination, lecture aléatoire, « j'aime », commandes système dupliquées (Glacier). Aucun bouton sans fonction.
+
+**Contrôles** :
+- Kotlin compilé localement (0 erreur), puis APK compilé par GitHub (AAPT2 réel) ;
+- contrastes WCAG des 12 styles : 0 échec après correction (bleu de jour NTG un peu plus profond derrière les textes, accents Glacier et Aurora plus soutenus, carte média Glacier assombrie) ;
+- banc GitHub : applications factices aux vrais noms de paquets (module `stubs/`, jamais livré), captures des 6 thèmes × jour/nuit × 4 configurations, du tiroir, du menu Paramètres, du sélecteur de thèmes, du menu de personnalisation et de la grille d'icônes, sur Android 7, 10 et 13.
+
+**Réserves v1.4** :
+- polices : sans-serif du système uniquement (pas de police embarquée) ;
+- pas de flou réel derrière les panneaux MBUX et iOS : transparences et dégradés ;
+- palier compact (écrans de moins de 400 dp de haut) : disposition simplifiée commune, aux couleurs de chaque thème ;
+- Aurora reste turquoise ; la variante bleu pastel n'est pas intégrée ;
+- une capture prise sur l'AI Box elle-même reste nécessaire pour confirmer le palier choisi et l'absence de barre système.

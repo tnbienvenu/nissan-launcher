@@ -215,8 +215,8 @@ SP = {  # tailles de texte (sp) ; texte principal ≥ 18 sp
     "text_body":        (14, 16, 18),
 }
 COLS = {  # colonnes de favoris : compact / moyen / grand
-    "cols_ntg": (3, 6, 6), "cols_mbux": (3, 3, 3), "cols_obsidian": (3, 6, 6),
-    "cols_glacier": (3, 3, 3), "cols_ios": (3, 3, 3), "cols_aurora": (6, 6, 6),
+    "cols_ntg": (6, 6, 6), "cols_mbux": (6, 3, 3), "cols_obsidian": (6, 6, 6),
+    "cols_glacier": (6, 3, 3), "cols_ios": (6, 3, 3), "cols_aurora": (6, 6, 6),
 }
 for i, folder in enumerate(["values", "values-h400dp", "values-h540dp"]):
     (RES / folder).mkdir(exist_ok=True)
