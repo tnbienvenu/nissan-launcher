@@ -3,13 +3,13 @@
      Généré par scripts/gen_layouts.py — identifiants du moteur conservés. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="@dimen/pad">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false" android:orientation="horizontal">
         <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:background="@drawable/aurora_pill"
             android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="@dimen/card_pad" android:paddingEnd="@dimen/card_pad">
             <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif-light" android:includeFontPadding="false"
                 android:textColor="?attr/nlText" android:textSize="@dimen/text_clock_xl" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
                 <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
                     android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
@@ -21,11 +21,14 @@
         </LinearLayout>
         <LinearLayout android:id="@+id/mediaCard" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
             android:layout_marginStart="@dimen/gap" android:background="@drawable/aurora_pill" android:clickable="true" android:focusable="true"
-            android:gravity="center_vertical" android:orientation="horizontal" android:padding="4dp">
+            android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal" android:padding="4dp">
             <ImageView android:id="@+id/mediaArt" android:layout_width="@dimen/cover_ntg" android:layout_height="@dimen/cover_ntg"
             android:contentDescription="@string/album_art" android:scaleType="centerCrop" android:src="@drawable/ic_music" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:orientation="vertical">
+    <TextView android:id="@+id/mediaSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start"
+        android:maxLines="1" android:ellipsize="end" android:textAllCaps="true" android:letterSpacing="0.1"
+        android:fontFamily="sans-serif-medium" android:textColor="?attr/nlAccent" android:textSize="@dimen/text_small" />
     <TextView android:id="@+id/mediaTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start"
         android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:text="@string/media_idle_title"
         android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
@@ -36,7 +39,7 @@
         android:max="1000" android:progress="0" android:progressDrawable="@drawable/nl_progress" android:visibility="gone" />
             </LinearLayout>
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="0dp"
-        android:layout_gravity="center_vertical" android:gravity="center_vertical" android:orientation="horizontal">
+        android:layout_gravity="center_vertical" android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
         <ImageButton android:id="@+id/btnPrev" android:layout_width="@dimen/touch" android:layout_height="@dimen/touch"
             android:background="@drawable/aurora_btn" android:src="@drawable/ic_prev" android:scaleType="fitCenter"
             android:padding="@dimen/media_icon_padding" android:contentDescription="@string/previous" android:tint="?attr/nlText" />
@@ -51,10 +54,10 @@
     </LinearLayout>
     <LinearLayout android:id="@+id/favGrid" android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:orientation="vertical" android:layout_marginTop="@dimen/gap" android:layout_marginBottom="@dimen/gap" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false" android:orientation="horizontal">
         <LinearLayout android:id="@+id/btnApps" android:layout_width="0dp" android:layout_height="@dimen/dock_h" android:layout_weight="1"
             android:minHeight="64dp" android:background="@drawable/aurora_pill" android:clickable="true" android:focusable="true"
-            android:gravity="center" android:orientation="horizontal" android:paddingStart="18dp" android:paddingEnd="18dp">
+            android:gravity="center" android:baselineAligned="false" android:orientation="horizontal" android:paddingStart="18dp" android:paddingEnd="18dp">
             <ImageView android:layout_width="@dimen/small_icon" android:layout_height="@dimen/small_icon" android:contentDescription="@null"
                 android:scaleType="fitCenter" android:src="@drawable/ic_apps" android:tint="?attr/nlAccent" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"
@@ -62,7 +65,7 @@
         </LinearLayout>
         <LinearLayout android:id="@+id/btnSettings" android:layout_width="0dp" android:layout_height="@dimen/dock_h" android:layout_weight="1" android:layout_marginStart="@dimen/gap"
             android:minHeight="64dp" android:background="@drawable/aurora_pill" android:clickable="true" android:focusable="true"
-            android:gravity="center" android:orientation="horizontal" android:paddingStart="18dp" android:paddingEnd="18dp">
+            android:gravity="center" android:baselineAligned="false" android:orientation="horizontal" android:paddingStart="18dp" android:paddingEnd="18dp">
             <ImageView android:layout_width="@dimen/small_icon" android:layout_height="@dimen/small_icon" android:contentDescription="@null"
                 android:scaleType="fitCenter" android:src="@drawable/ic_settings" android:tint="?attr/nlAccent" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"

@@ -14,8 +14,8 @@ MIN_TOUCH_DP = 64.0
 TOLERANCE_DP = 0.75  # arrondis de conversion px → dp
 
 REQUIRED = {
-    "home": ["clockTime", "clockDate", "weatherText", "mediaCard", "mediaArt", "mediaTitle",
-             "btnPrev", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings"],
+    "home": ["clockTime", "clockDate", "weatherIcon", "weatherText", "mediaCard", "mediaArt", "mediaSource",
+             "mediaTitle", "mediaArtist", "btnPrev", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings"],
     "drawer": ["search", "btnClose", "grid"],
 }
 

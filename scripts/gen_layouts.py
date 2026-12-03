@@ -21,6 +21,8 @@ NS = 'xmlns:android="http://schemas.android.com/apk/res/android"'
 def save(folder, name, body, comment):
     (RES / folder).mkdir(exist_ok=True)
     body = body.replace("<ROOT_NS>", NS, 1)
+    # rangées horizontales : pas d'alignement sur la ligne de base (évite l'écrasement des boutons)
+    body = body.replace('android:orientation="horizontal"', 'android:baselineAligned="false" android:orientation="horizontal"')
     (RES / folder / f"{name}.xml").write_text(
         f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {comment}\n     Généré par scripts/gen_layouts.py — identifiants du moteur conservés. -->\n{body}\n',
         encoding="utf-8")
@@ -146,9 +148,9 @@ def ntg():
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="@dimen/card_pad" android:orientation="vertical">
 {texts()}
-{progress(times=False, margin_top="6dp")}
+{progress(times=False, margin_top="4dp")}
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-{buttons("ntg_btn", "ntg_btn_main", margin_top="6dp")}
+{buttons("ntg_btn", "ntg_btn_main", margin_top="2dp")}
                     <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                     <TextView android:id="@+id/mediaPosition" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" android:visibility="gone" />
@@ -266,7 +268,7 @@ def glacier():
         {rail_btn("btnApps", "ic_apps", "apps")}
         {rail_btn("btnSettings", "ic_settings", "settings")}
     </LinearLayout>
-    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.38" android:orientation="vertical"
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.42" android:orientation="vertical"
         android:paddingStart="@dimen/pad" android:paddingTop="@dimen/pad" android:paddingBottom="@dimen/pad">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/glacier_card"
             android:orientation="vertical" android:padding="@dimen/card_pad">
@@ -283,10 +285,10 @@ def glacier():
                 </LinearLayout>
             </LinearLayout>
 {progress().replace('android:textColor="?attr/nlSecondary"', 'android:textColor="#F2FFFFFF"')}
-{buttons("glacier_btn", "glacier_btn_main", tint="#FFFFFFFF", tint_main="?attr/nlOnAccent", gravity="center_horizontal", gap="16dp", margin_top="4dp")}
+{buttons("glacier_btn", "glacier_btn_main", tint="#FFFFFFFF", tint_main="?attr/nlOnAccent", gravity="center_horizontal", gap="8dp", margin_top="4dp")}
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.62" android:layout_margin="@dimen/pad"
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.58" android:layout_margin="@dimen/pad"
         android:background="@drawable/glacier_card" android:orientation="vertical" android:padding="@dimen/card_pad">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="sans-serif-medium"
@@ -411,7 +413,7 @@ def compact(fam):
             {art("@dimen/cover_" + {"ntg": "ntg", "mbux": "mbux", "obsidian": "obs", "glacier": "glacier", "ios": "ios", "aurora": "aurora"}[fam]).replace("cover_aurora", "cover_ntg")}
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="8dp" android:orientation="vertical">
-{texts(source=False, title_size="@dimen/text_main")}
+{texts(title_size="@dimen/text_main")}
 {progress(times=False, margin_top="4dp")}
             </LinearLayout>
 {buttons(b, bm, tint=t, tint_main=tm, margin_top="0dp", gap="2dp")}
