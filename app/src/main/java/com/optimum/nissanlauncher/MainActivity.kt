@@ -29,6 +29,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.LinearLayout
+import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
 import android.graphics.drawable.Drawable
@@ -194,6 +195,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Locale.setDefault(Locale.FRANCE)
+        refreshClocks()
         if (ThemeManager.styleFor(this) != appliedStyle) {
             recreate()
             return
@@ -226,6 +229,18 @@ class MainActivity : Activity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        // Un changement de configuration rétablit la langue du système : on repasse en français.
+        Locale.setDefault(Locale.FRANCE)
+        refreshClocks()
+    }
+
+    /** Reformate l'heure et la date (nouvelle langue par défaut). */
+    private fun refreshClocks() {
+        for (id in intArrayOf(R.id.clockTime, R.id.clockDate)) {
+            val clock = findViewById<TextClock?>(id) ?: continue
+            clock.format24Hour = clock.format24Hour
+            clock.format12Hour = clock.format12Hour
+        }
     }
 
     @Deprecated("Launcher : le bouton retour ne quitte pas l'écran d'accueil")
