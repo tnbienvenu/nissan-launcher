@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par scripts/gen_family_res.py -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><gradient android:angle="0" android:startColor="#00000000" android:centerColor="?attr/nlAmbient" android:endColor="#00000000" /><size android:height="2dp" /></shape>

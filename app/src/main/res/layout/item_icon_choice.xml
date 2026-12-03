@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Case du sélecteur d'icônes (grille) : icône affichée sans déformation, cible ≥ 64 dp. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_icon_choice" android:gravity="center" android:minHeight="112dp"
+    android:orientation="vertical" android:padding="6dp">
+    <ImageView android:id="@+id/choiceIcon" android:layout_width="64dp" android:layout_height="64dp"
+        android:contentDescription="@null" android:scaleType="fitCenter" />
+    <TextView android:id="@+id/choiceLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center" android:maxLines="2"
+        android:textColor="#FFF4F8FF" android:textSize="14sp" />
+</LinearLayout>

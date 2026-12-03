@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tuile de favori Glacier Day.
+     Généré par scripts/gen_layouts.py — identifiants du moteur conservés. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent"
+    android:background="@drawable/glacier_tile" android:clickable="true" android:focusable="true" android:gravity="center"
+    android:minHeight="64dp" android:orientation="vertical" android:padding="4dp">
+    <ImageView android:id="@+id/favIcon" android:layout_width="@dimen/fav_glyph_bg" android:layout_height="@dimen/fav_glyph_bg" android:adjustViewBounds="false"
+        android:contentDescription="@null" android:scaleType="fitCenter" android:padding="14dp" android:background="@drawable/glacier_glyph_bg" />
+    <TextView android:id="@+id/favLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center" android:maxLines="2" android:lineSpacingMultiplier="0.95"
+        android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+</LinearLayout>

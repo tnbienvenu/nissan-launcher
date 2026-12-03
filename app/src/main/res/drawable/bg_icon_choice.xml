@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Case du sélecteur d'icônes : cadre bleu sur le choix actuel. Couleurs fixes (boîte de dialogue). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape><corners android:radius="14dp" /><solid android:color="#33A8D4FF" /></shape>
+    </item>
+    <item android:state_activated="true">
+        <shape><corners android:radius="14dp" /><solid android:color="#1FA8D4FF" />
+            <stroke android:width="2dp" android:color="#FFA8D4FF" /></shape>
+    </item>
+    <item>
+        <shape><corners android:radius="14dp" /><solid android:color="#14FFFFFF" /></shape>
+    </item>
+</selector>

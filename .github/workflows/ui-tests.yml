@@ -33,7 +33,7 @@ jobs:
           gradle-version: "8.7"
 
       - name: Compiler l'APK de test
-        run: gradle assembleDebug --no-daemon
+        run: gradle :app:assembleDebug :stubs:assembleDebug --no-daemon
 
       - name: Contrastes des couleurs
         run: python3 scripts/contrast.py | tee contrast.md

@@ -70,4 +70,44 @@
     <string name="theme_glacier">Glacier (clair)</string>
     <string name="theme_ios_glass">iOS Glass</string>
     <string name="theme_samsung_aurora">Samsung Aurora</string>
+
+    <string name="shortcuts">Raccourcis</string>
+    <string name="long_press_hint">Appui long : personnaliser</string>
+
+    <!-- v1.4 : jour / nuit -->
+    <string name="menu_day_night">Mode d\'affichage : %1$s</string>
+    <string name="day_night_auto">Automatique (jour 6 h 30 – 18 h 30)</string>
+    <string name="day_night_day">Jour</string>
+    <string name="day_night_night">Nuit</string>
+    <string name="choose_day_night">Mode d\'affichage</string>
+    <string name="icon_auto">Automatique (selon le thème)</string>
+    <string name="icon_section_ntg">Icônes NTG Chrome</string>
+    <string name="icon_section_theme">Icônes du thème</string>
+
+    <!-- v1.4 : les 25 icônes NTG Chrome (sélecteur d\'icônes) -->
+    <string name="ntg_icon_android_auto">Android Auto</string>
+    <string name="ntg_icon_applications">Applications</string>
+    <string name="ntg_icon_bluetooth">Bluetooth</string>
+    <string name="ntg_icon_calendrier">Calendrier</string>
+    <string name="ntg_icon_camera">Caméra</string>
+    <string name="ntg_icon_carplay">CarPlay</string>
+    <string name="ntg_icon_compteur">Compteur</string>
+    <string name="ntg_icon_equaliseur">Égaliseur</string>
+    <string name="ntg_icon_fichiers">Fichiers</string>
+    <string name="ntg_icon_google_maps">Google Maps</string>
+    <string name="ntg_icon_meteo">Météo</string>
+    <string name="ntg_icon_microphone">Microphone</string>
+    <string name="ntg_icon_musique">Musique</string>
+    <string name="ntg_icon_navigateur">Navigateur</string>
+    <string name="ntg_icon_navigation">Navigation</string>
+    <string name="ntg_icon_parametres">Paramètres</string>
+    <string name="ntg_icon_radio">Radio</string>
+    <string name="ntg_icon_spotify">Spotify</string>
+    <string name="ntg_icon_telephone">Téléphone</string>
+    <string name="ntg_icon_vehicule">Véhicule</string>
+    <string name="ntg_icon_video">Vidéo</string>
+    <string name="ntg_icon_vlc">VLC</string>
+    <string name="ntg_icon_waze">Waze</string>
+    <string name="ntg_icon_whatsapp">WhatsApp</string>
+    <string name="ntg_icon_youtube">YouTube</string>
 </resources>

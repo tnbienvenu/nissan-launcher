@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
@@ -14,25 +15,31 @@ import android.media.session.PlaybackState
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.BaseAdapter
 import android.widget.FrameLayout
+import android.widget.GridView
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import android.graphics.drawable.Drawable
+import java.util.Locale
 
 class MainActivity : Activity() {
 
     companion object {
         private const val FAVORITE_SLOTS = 6
-        private const val FAVORITE_COLUMNS = 3
+        private const val PROGRESS_TICK_MS = 1000L
+        private const val THEME_CHECK_MS = 60L * 1000
         private const val WEATHER_REFRESH_MS = 30L * 60 * 1000
         private const val KEY_INIT = "init_done"
         private const val KEY_LAST_MEDIA = "last_media_pkg"
@@ -40,15 +47,32 @@ class MainActivity : Activity() {
         private const val STATE_PENDING_SLOT = "pending_icon_slot"
         private fun favKey(slot: Int) = "fav_$slot"
 
-        /** Applications proposées par défaut au premier lancement (si installées). */
+        /** Favoris de démonstration (1re installation, si installés) ; Nissan Média passe en tête. */
         private val DEFAULT_FAVORITES = listOf(
             "com.google.android.apps.maps",
             "com.waze",
             "org.videolan.vlc",
             "com.google.android.youtube",
-            "com.spotify.music",
             "com.android.chrome"
         )
+
+        /** L'application est affichée en français (date, jours, mois), quelle que soit la langue de l'AI Box. */
+        fun frenchContext(base: Context): Context {
+            val locale = Locale.FRANCE
+            Locale.setDefault(locale)
+            val config = Configuration(base.resources.configuration)
+            config.setLocale(locale)
+            return base.createConfigurationContext(config)
+        }
+
+        private fun formatTime(ms: Long): String {
+            val total = (ms / 1000).coerceAtLeast(0)
+            val h = total / 3600
+            val m = (total % 3600) / 60
+            val sec = total % 60
+            return if (h > 0) String.format(Locale.FRANCE, "%d:%02d:%02d", h, m, sec)
+            else String.format(Locale.FRANCE, "%d:%02d", m, sec)
+        }
     }
 
     private lateinit var prefs: SharedPreferences
@@ -67,6 +91,12 @@ class MainActivity : Activity() {
     private lateinit var mediaSource: TextView
     private lateinit var btnPlay: ImageButton
     private lateinit var favGrid: LinearLayout
+    private var mediaProgress: ProgressBar? = null
+    private var mediaPosition: TextView? = null
+    private var mediaDuration: TextView? = null
+
+    private lateinit var launcherTheme: ThemeManager.LauncherTheme
+    private var appliedStyle = 0
 
     // Média
     private var sessionManager: MediaSessionManager? = null
@@ -93,12 +123,36 @@ class MainActivity : Activity() {
         }
     }
 
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            renderProgress()
+            val playing = controller?.playbackState?.state == PlaybackState.STATE_PLAYING
+            if (playing) handler.postDelayed(this, PROGRESS_TICK_MS)
+        }
+    }
+
+    /** Mode automatique : redessine l'écran au passage jour ↔ nuit. */
+    private val themeTicker = object : Runnable {
+        override fun run() {
+            if (ThemeManager.styleFor(this@MainActivity) != appliedStyle) {
+                recreate()
+                return
+            }
+            handler.postDelayed(this, THEME_CHECK_MS)
+        }
+    }
+
     // ---------------------------------------------------------------- cycle de vie
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(frenchContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        ThemeManager.apply(this)
+        appliedStyle = ThemeManager.apply(this)
+        launcherTheme = ThemeManager.current(this)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(launcherTheme.layoutRes)
         prefs = getSharedPreferences("launcher", MODE_PRIVATE)
         store = FavoriteStore(this, prefs)
         pendingIconSlot = savedInstanceState?.getInt(STATE_PENDING_SLOT, -1) ?: -1
@@ -111,6 +165,9 @@ class MainActivity : Activity() {
         mediaSource = findViewById(R.id.mediaSource)
         btnPlay = findViewById(R.id.btnPlay)
         favGrid = findViewById(R.id.favGrid)
+        mediaProgress = findViewById(R.id.mediaProgress)
+        mediaPosition = findViewById(R.id.mediaPosition)
+        mediaDuration = findViewById(R.id.mediaDuration)
 
         findViewById<View>(R.id.btnApps).setOnClickListener {
             startActivity(Intent(this, AppDrawerActivity::class.java))
@@ -137,6 +194,12 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (ThemeManager.styleFor(this) != appliedStyle) {
+            recreate()
+            return
+        }
+        handler.removeCallbacks(themeTicker)
+        handler.postDelayed(themeTicker, THEME_CHECK_MS)
         hideStatusBar()
         buildFavorites()
         connectMedia()
@@ -151,6 +214,8 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(weatherTicker)
+        handler.removeCallbacks(themeTicker)
+        handler.removeCallbacks(progressTicker)
         disconnectMedia()
     }
 
@@ -199,7 +264,8 @@ class MainActivity : Activity() {
 
     private fun buildFavorites() {
         favGrid.removeAllViews()
-        val rows = (FAVORITE_SLOTS + FAVORITE_COLUMNS - 1) / FAVORITE_COLUMNS
+        val columns = resources.getInteger(launcherTheme.columnsRes).coerceIn(1, FAVORITE_SLOTS)
+        val rows = (FAVORITE_SLOTS + columns - 1) / columns
         val margin = resources.getDimensionPixelSize(R.dimen.tile_margin)
 
         for (row in 0 until rows) {
@@ -209,10 +275,10 @@ class MainActivity : Activity() {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
                 )
             }
-            for (col in 0 until FAVORITE_COLUMNS) {
-                val slot = row * FAVORITE_COLUMNS + col
+            for (col in 0 until columns) {
+                val slot = row * columns + col
                 if (slot >= FAVORITE_SLOTS) break
-                val tile = layoutInflater.inflate(R.layout.item_favorite, rowLayout, false)
+                val tile = layoutInflater.inflate(launcherTheme.itemRes, rowLayout, false)
                 tile.layoutParams = LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
                 ).apply { setMargins(margin, margin, margin, margin) }
@@ -230,7 +296,7 @@ class MainActivity : Activity() {
         val entry = pkg?.let { Apps.info(this, it) }
 
         if (entry != null) {
-            icon.setImageDrawable(store.displayIcon(slot, entry))
+            icon.setImageDrawable(store.displayIcon(slot, entry, launcherTheme))
             label.text = store.displayLabel(slot, entry)
             tile.alpha = 1f
             tile.setOnClickListener {
@@ -325,36 +391,68 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /**
+     * Grille de choix : icône de l'application, icône automatique, les 25 PNG NTG Chrome
+     * (affichées telles quelles), puis les pictogrammes vectoriels.
+     */
     private fun showIconChooser(slot: Int, entry: AppEntry) {
-        data class Choice(val label: String, val icon: Drawable?, val action: () -> Unit)
+        class Choice(val label: String, val icon: Drawable?, val selected: Boolean, val action: () -> Unit)
 
+        val source = store.iconSource(slot)
         val choices = mutableListOf(
-            Choice(getString(R.string.icon_original), entry.icon) { store.restoreOriginalIcon(slot) }
+            Choice(getString(R.string.icon_original), entry.icon, source == FavoriteStore.SOURCE_APP) {
+                store.useAppIcon(slot)
+            },
+            Choice(getString(R.string.icon_auto), store.autoIcon(entry, launcherTheme), source == null) {
+                store.useAutomaticIcon(slot)
+            }
         )
+        FavoriteStore.NTG_ICONS.forEach { icon ->
+            choices += Choice(getString(icon.labelRes), getDrawable(icon.drawableRes), source == "ntg:${icon.key}") {
+                store.setNtgIcon(slot, icon.key)
+            }
+        }
         FavoriteStore.BUILTIN_ICONS.forEach { builtin ->
-            choices += Choice(getString(builtin.labelRes), getDrawable(builtin.drawableRes)) {
+            choices += Choice(getString(builtin.labelRes), getDrawable(builtin.drawableRes), source == "theme:${builtin.key}") {
                 store.setBuiltinIcon(slot, builtin.key)
             }
         }
 
-        val adapter = object : ArrayAdapter<Choice>(this, R.layout.item_choice, choices) {
+        val density = resources.displayMetrics.density
+        val grid = GridView(this).apply {
+            numColumns = GridView.AUTO_FIT
+            columnWidth = (112 * density).toInt()
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            verticalSpacing = (6 * density).toInt()
+            horizontalSpacing = (6 * density).toInt()
+            val pad = (12 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            clipToPadding = false
+        }
+        grid.adapter = object : BaseAdapter() {
+            override fun getCount() = choices.size
+            override fun getItem(position: Int): Any = choices[position]
+            override fun getItemId(position: Int) = position.toLong()
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val view = convertView ?: layoutInflater.inflate(R.layout.item_choice, parent, false)
+                val view = convertView ?: layoutInflater.inflate(R.layout.item_icon_choice, parent, false)
                 val choice = choices[position]
                 view.findViewById<ImageView>(R.id.choiceIcon).setImageDrawable(choice.icon)
                 view.findViewById<TextView>(R.id.choiceLabel).text = choice.label
+                view.isActivated = choice.selected
                 return view
             }
         }
-
-        dialog()
+        val dialog = dialog()
             .setTitle(R.string.edit_choose_icon)
-            .setAdapter(adapter) { _, which ->
-                choices[which].action()
-                buildFavorites()
-            }
+            .setView(grid)
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+        grid.setOnItemClickListener { _, _, which, _ ->
+            choices[which].action()
+            dialog.dismiss()
+            buildFavorites()
+        }
+        dialog.show()
     }
 
     /** Ouvre le sélecteur de fichiers Android (pas de permission de stockage nécessaire). */
@@ -417,6 +515,9 @@ class MainActivity : Activity() {
         val current = ThemeManager.current(this)
         val actions = listOf<Pair<CharSequence, () -> Unit>>(
             getString(R.string.menu_theme, getString(current.labelRes)) to { showThemeChooser() },
+            getString(R.string.menu_day_night, getString(ThemeManager.modeLabelRes(ThemeManager.dayNightMode(this)))) to {
+                showDayNightChooser()
+            },
             getString(R.string.menu_reset_favorites) to { confirmResetFavorites() },
             getString(R.string.menu_reset_theme) to {
                 if (ThemeManager.current(this).key != ThemeManager.THEMES[0].key) {
@@ -444,6 +545,23 @@ class MainActivity : Activity() {
                 if (which != currentIndex) {
                     ThemeManager.set(this, themes[which].key)
                     recreate()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showDayNightChooser() {
+        val modes = ThemeManager.MODES
+        val currentIndex = modes.indexOf(ThemeManager.dayNightMode(this))
+        val names = modes.map { getString(ThemeManager.modeLabelRes(it)) as CharSequence }.toTypedArray()
+        dialog()
+            .setTitle(R.string.choose_day_night)
+            .setSingleChoiceItems(names, currentIndex) { d, which ->
+                d.dismiss()
+                if (which != currentIndex) {
+                    ThemeManager.setDayNightMode(this, modes[which])
+                    if (ThemeManager.styleFor(this) != appliedStyle) recreate()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -527,6 +645,7 @@ class MainActivity : Activity() {
             mediaArt.setImageResource(R.drawable.ic_music)
             btnPlay.setImageResource(R.drawable.ic_play)
             mediaSource.text = ""
+            renderProgress()
             if (hasNotificationAccess()) {
                 mediaTitle.setText(R.string.media_idle_title)
                 mediaArtist.setText(R.string.media_idle_subtitle)
@@ -550,6 +669,30 @@ class MainActivity : Activity() {
 
         val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
         btnPlay.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        handler.removeCallbacks(progressTicker)
+        handler.post(progressTicker)
+    }
+
+    /** Barre de progression : masquée si le lecteur ne donne pas la durée (aucune valeur inventée). */
+    private fun renderProgress() {
+        val c = controller
+        val duration = c?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val state = c?.playbackState
+        val visible = duration > 0 && state != null && state.position >= 0
+        val vis = if (visible) View.VISIBLE else View.GONE
+        mediaProgress?.visibility = vis
+        mediaPosition?.visibility = vis
+        mediaDuration?.visibility = vis
+        if (!visible || state == null) return
+
+        var position = state.position
+        if (state.state == PlaybackState.STATE_PLAYING && state.lastPositionUpdateTime > 0) {
+            position += ((SystemClock.elapsedRealtime() - state.lastPositionUpdateTime) * state.playbackSpeed).toLong()
+        }
+        position = position.coerceIn(0, duration)
+        mediaProgress?.progress = (position * 1000 / duration).toInt()
+        mediaPosition?.text = formatTime(position)
+        mediaDuration?.text = formatTime(duration)
     }
 
     private fun togglePlayPause() {

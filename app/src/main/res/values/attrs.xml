@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Couleurs « thémables » : chaque thème (styles.xml) leur donne une valeur.
-     Les fonds, icônes et textes les lisent via ?attr/…, ce qui permet de changer
-     de thème sans dupliquer les fichiers. -->
+<!-- Généré par scripts/gen_themes.py — couleurs de thème lues via ?attr/… -->
 <resources>
-    <attr name="nlBg" format="color" />
+    <attr name="nlBgTop" format="color" />
     <attr name="nlEnd" format="color" />
-    <attr name="nlAccent" format="color" />
+    <attr name="nlBg" format="color" />
+    <attr name="nlBlob1" format="color" />
+    <attr name="nlBlob2" format="color" />
+    <attr name="nlBlob3" format="color" />
     <attr name="nlText" format="color" />
     <attr name="nlSecondary" format="color" />
     <attr name="nlHint" format="color" />
@@ -20,6 +21,7 @@
     <attr name="nlHalo" format="color" />
     <attr name="nlButtonTop" format="color" />
     <attr name="nlButtonBottom" format="color" />
+    <attr name="nlAccent" format="color" />
     <attr name="nlAccentTop" format="color" />
     <attr name="nlAccentBottom" format="color" />
     <attr name="nlAccentStroke" format="color" />
@@ -27,4 +29,10 @@
     <attr name="nlIconBase" format="color" />
     <attr name="nlIconAccent" format="color" />
     <attr name="nlIconShadow" format="color" />
+    <attr name="nlFavGlyph" format="color" />
+    <attr name="nlGlyphBgTop" format="color" />
+    <attr name="nlGlyphBgBottom" format="color" />
+    <attr name="nlProgress" format="color" />
+    <attr name="nlProgressTrack" format="color" />
+    <attr name="nlAmbient" format="color" />
 </resources>

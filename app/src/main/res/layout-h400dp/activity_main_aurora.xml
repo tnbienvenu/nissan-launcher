@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accueil Samsung Aurora — paliers moyen et grand (maquette validée v1.4).
+     Généré par scripts/gen_layouts.py — identifiants du moteur conservés. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="@dimen/pad">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <FrameLayout android:id="@+id/mediaCard" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:clickable="true" android:focusable="true" android:foreground="?android:attr/selectableItemBackground">
+            <ImageView android:id="@+id/mediaArt" android:layout_width="@dimen/cover_aurora" android:layout_height="@dimen/cover_aurora"
+            android:contentDescription="@string/album_art" android:scaleType="centerCrop" android:src="@drawable/ic_music" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="@dimen/card_pad" android:layout_marginEnd="@dimen/card_pad" android:orientation="vertical">
+    <TextView android:id="@+id/mediaSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start"
+        android:maxLines="1" android:ellipsize="end" android:textAllCaps="true" android:letterSpacing="0.1"
+        android:fontFamily="sans-serif-medium" android:textColor="?attr/nlAccent" android:textSize="@dimen/text_small" />
+    <TextView android:id="@+id/mediaTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start"
+        android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:text="@string/media_idle_title"
+        android:textColor="?attr/nlText" android:textSize="@dimen/text_title_xl" />
+    <TextView android:id="@+id/mediaArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start"
+        android:maxLines="1" android:ellipsize="end" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_main" />
+    <ProgressBar android:id="@+id/mediaProgress" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="12dp"
+        android:max="1000" android:progress="0" android:progressDrawable="@drawable/nl_progress" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/mediaPosition" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" android:visibility="gone" />
+        <TextView android:id="@+id/mediaDuration" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:layout_gravity="center_horizontal" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageButton android:id="@+id/btnPrev" android:layout_width="@dimen/touch" android:layout_height="@dimen/touch"
+            android:background="@drawable/aurora_btn" android:src="@drawable/ic_prev" android:scaleType="fitCenter"
+            android:padding="@dimen/media_icon_padding" android:contentDescription="@string/previous" android:tint="?attr/nlText" />
+        <ImageButton android:id="@+id/btnPlay" android:layout_width="@dimen/touch_main" android:layout_height="@dimen/touch_main"
+            android:background="@drawable/aurora_btn_main" android:src="@drawable/ic_play" android:scaleType="fitCenter"
+            android:padding="@dimen/media_icon_padding" android:contentDescription="@string/play_pause" android:tint="?attr/nlOnAccent" android:layout_marginStart="22dp" android:layout_marginEnd="22dp" />
+        <ImageButton android:id="@+id/btnNext" android:layout_width="@dimen/touch" android:layout_height="@dimen/touch"
+            android:background="@drawable/aurora_btn" android:src="@drawable/ic_next" android:scaleType="fitCenter"
+            android:padding="@dimen/media_icon_padding" android:contentDescription="@string/next" android:tint="?attr/nlText" />
+    </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:orientation="vertical">
+    <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="end" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="sans-serif-light"
+        android:includeFontPadding="false" android:maxLines="1" android:textColor="?attr/nlText" android:textSize="@dimen/text_clock_l" />
+    <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="end" android:format12Hour="EEEE d MMMM" android:format24Hour="EEEE d MMMM"
+        android:maxLines="1" android:ellipsize="end" android:letterSpacing="0" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
+        android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:id="@+id/weatherIcon" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp" android:text="🌡️" android:textSize="@dimen/text_main" />
+        <TextView android:id="@+id/weatherText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:text="@string/weather_loading"
+            android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+    </LinearLayout>
+            <LinearLayout android:id="@+id/btnApps" android:layout_width="wrap_content" android:layout_height="@dimen/dock_h" android:layout_marginTop="@dimen/gap"
+            android:minHeight="64dp" android:background="@drawable/aurora_pill" android:clickable="true" android:focusable="true"
+            android:gravity="center" android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp">
+            <ImageView android:layout_width="@dimen/small_icon" android:layout_height="@dimen/small_icon" android:contentDescription="@null"
+                android:scaleType="fitCenter" android:src="@drawable/ic_apps" android:tint="?attr/nlAccent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                android:maxLines="1" android:text="@string/apps" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+        </LinearLayout>
+            <LinearLayout android:id="@+id/btnSettings" android:layout_width="wrap_content" android:layout_height="@dimen/dock_h" android:layout_marginTop="@dimen/gap"
+            android:minHeight="64dp" android:background="@drawable/aurora_pill" android:clickable="true" android:focusable="true"
+            android:gravity="center" android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp">
+            <ImageView android:layout_width="@dimen/small_icon" android:layout_height="@dimen/small_icon" android:contentDescription="@null"
+                android:scaleType="fitCenter" android:src="@drawable/ic_settings" android:tint="?attr/nlAccent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                android:maxLines="1" android:text="@string/settings" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/aurora_dock_h" android:layout_marginTop="@dimen/gap"
+        android:background="@drawable/aurora_dock" android:orientation="vertical" android:padding="4dp">
+        <LinearLayout android:id="@+id/favGrid" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" />
+    </LinearLayout>
+</LinearLayout>

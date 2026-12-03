@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "NissanLauncher"
 include(":app")
+// Applications factices pour les captures CI uniquement (jamais livrées)
+include(":stubs")

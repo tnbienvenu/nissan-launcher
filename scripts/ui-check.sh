@@ -19,6 +19,12 @@ echo "" >> "$REPORT"
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
 
+# Applications factices (Maps, Waze, VLC, YouTube, Chrome, « Nissan Média ») : les favoris
+# de démonstration et leurs icônes automatiques apparaissent comme sur l'AI Box.
+for STUB in stubs/build/outputs/apk/*/debug/*.apk; do
+  [ -f "$STUB" ] && adb install -r "$STUB" >/dev/null
+done
+
 adb install -r -g "$APK" || { echo "Installation impossible" >> "$REPORT"; exit 1; }
 
 # Accès aux notifications : le widget musique s'affiche dans son état réel
@@ -38,7 +44,7 @@ adb shell cmd notification allow_listener "$PKG/$PKG.MediaListenerService" >/dev
 } >> "$REPORT"
 
 # résolution:densité  (800×480 / 1024×600 / 1280×720, plusieurs densités)
-CONFIGS="800x480:160 800x480:213 800x480:240 1024x600:160 1024x600:213 1024x600:240 1280x720:160 1280x720:240 1280x720:320"
+CONFIGS="800x480:160 800x480:240 1024x600:160 1024x600:213 1280x720:240 1280x720:320"
 FONTS="1.0 1.3"
 
 for cfg in $CONFIGS; do
@@ -95,64 +101,103 @@ PY
   done
 done
 
-# ---------- Les 6 thèmes (préférences écrites via run-as, APK de debug) ----------
+# ---------- Les 6 thèmes × jour/nuit (préférences écrites via run-as, APK de debug) ----------
 {
   echo ""
-  echo "## Thèmes"
+  echo "## Thèmes (jour / nuit)"
   echo ""
   echo "| Configuration | Résultat |"
   echo "|---|---|"
 } >> "$REPORT"
 adb shell settings put system font_scale 1.0
-for cfg in 1280x720:240 800x480:240; do
+
+set_prefs() {  # $1 = thème, $2 = jour|nuit ; favoris de démonstration recalculés au démarrage
+  adb shell am force-stop "$PKG"
+  printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="theme">%s</string>\n    <string name="day_night">%s</string>\n</map>\n' "$1" "$2" \
+    | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/launcher.xml'"
+}
+
+snap() {  # $1 = nom du fichier
+  adb exec-out screencap -p > "$OUT/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+}
+
+# 800×480 compact (240 dpi) · 800×480 (160 dpi) · 1024×600 (160 dpi) · 1280×720 (240 dpi, proche de l'AI Box)
+for cfg in 800x480:240 800x480:160 1024x600:160 1280x720:240; do
   SIZE=${cfg%%:*}; DPI=${cfg##*:}; W=${SIZE%%x*}; H=${SIZE##*x}
   adb shell wm size "$SIZE"
   adb shell wm density "$DPI"
   for THEME in ntg_chrome mbux_sapphire obsidian glacier ios_glass samsung_aurora; do
-    TAG="theme_${THEME}_${SIZE}_${DPI}dpi"
-    adb shell am force-stop "$PKG"
-    printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="theme">%s</string>\n</map>\n' "$THEME" \
-      | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/launcher.xml'"
-    adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-    sleep 3
-    adb exec-out screencap -p > "$OUT/$TAG.png"
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb pull /sdcard/ui.xml "$OUT/$TAG.xml" >/dev/null 2>&1
-    python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Thème $THEME · $SIZE · ${DPI} dpi" >> "$REPORT" \
-      || FAILS=$((FAILS + 1))
+    for MODE in jour nuit; do
+      TAG="theme_${THEME}_${MODE}_${SIZE}_${DPI}dpi"
+      set_prefs "$THEME" "$MODE"
+      adb logcat -c
+      adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+      sleep 3
+      snap "$TAG"
+      python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Thème $THEME $MODE · $SIZE · ${DPI} dpi" >> "$REPORT" \
+        || FAILS=$((FAILS + 1))
+      if adb logcat -d -b crash | grep -q "$PKG"; then
+        adb logcat -d -b crash > "$OUT/crash_$TAG.txt"
+        echo "| $TAG | ❌ plantage, voir crash_$TAG.txt |" >> "$REPORT"
+        FAILS=$((FAILS + 1))
+      fi
+    done
   done
 done
 
-# ---------- Menu d'édition : appui long sur la 1re tuile favorite ----------
+# ---------- Écrans secondaires (1280×720, 240 dpi) ----------
+{
+  echo ""
+  echo "## Tiroir, menus et sélecteur d'icônes"
+  echo ""
+} >> "$REPORT"
 adb shell wm size 1280x720
 adb shell wm density 240
-adb shell am force-stop "$PKG"
-adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-sleep 3
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb pull /sdcard/ui.xml "$OUT/edit_home.xml" >/dev/null 2>&1
-XY=$(python3 - "$OUT/edit_home.xml" <<'PY'
-import re, sys, xml.etree.ElementTree as ET
-for n in ET.parse(sys.argv[1]).getroot().iter("node"):
-    if n.get("resource-id", "").endswith(":id/favIcon"):
-        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
-        print((a + c) // 2, (b + d) // 2)
-        break
-PY
-)
-if [ -n "$XY" ]; then
-  set -- $XY
-  adb shell input swipe "$1" "$2" "$1" "$2" 1200   # appui long
-  sleep 2
-  adb exec-out screencap -p > "$OUT/edit_menu.png"
-  echo "| Menu d'édition (appui long) | capture edit_menu.png |" >> "$REPORT"
-  adb shell input keyevent 4
-else
-  echo "| Menu d'édition | ⚠️ aucune tuile trouvée |" >> "$REPORT"
-fi
+tap() {  # $1 = dump, $2 = id|text, $3 = valeur ; renvoie 1 si introuvable
+  XY=$(python3 scripts/ui_tap.py "$1" "$2" "$3")
+  [ -n "$XY" ] || return 1
+  adb shell input tap $XY
+}
+for THEME in ntg_chrome samsung_aurora; do
+  set_prefs "$THEME" jour
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+  sleep 3
+  snap "${THEME}_home"
+  # Tiroir d'applications
+  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 2; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
+    echo "- ${THEME}_drawer.png : tiroir d'applications" >> "$REPORT"; fi
+  # Menu Paramètres puis sélecteur de thème
+  if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2; snap "${THEME}_settings"
+    echo "- ${THEME}_settings.png : menu Paramètres" >> "$REPORT"
+    if tap "$OUT/${THEME}_settings.xml" text "Thème"; then sleep 2; snap "${THEME}_themes"
+      echo "- ${THEME}_themes.png : sélecteur de thèmes" >> "$REPORT"; adb shell input keyevent 4; sleep 1
+    else adb shell input keyevent 4; sleep 1; fi
+  fi
+  # Appui long sur le 1er favori → menu de personnalisation → grille d'icônes
+  XY=$(python3 scripts/ui_tap.py "$OUT/${THEME}_home.xml" id favIcon)
+  if [ -n "$XY" ]; then
+    set -- $XY
+    adb shell input swipe "$1" "$2" "$1" "$2" 1200
+    sleep 2; snap "${THEME}_edit_menu"
+    echo "- ${THEME}_edit_menu.png : menu de personnalisation" >> "$REPORT"
+    if tap "$OUT/${THEME}_edit_menu.xml" text "Choisir une icône"; then sleep 2; snap "${THEME}_icon_grid"
+      echo "- ${THEME}_icon_grid.png : grille des icônes (début)" >> "$REPORT"
+      adb shell input swipe 640 560 640 200 400; sleep 2; snap "${THEME}_icon_grid_2"
+      adb shell input swipe 640 560 640 200 400; sleep 2; snap "${THEME}_icon_grid_3"
+      echo "- ${THEME}_icon_grid_2/3.png : grille des icônes (suite)" >> "$REPORT"
+      adb shell input keyevent 4; sleep 1
+    else
+      echo "- ⚠️ ${THEME} : entrée « Choisir une icône » introuvable" >> "$REPORT"; adb shell input keyevent 4
+    fi
+  else
+    echo "- ⚠️ ${THEME} : aucune tuile favorite trouvée" >> "$REPORT"
+  fi
+done
 if adb logcat -d -b crash | grep -q "$PKG"; then
-  adb logcat -d -b crash > "$OUT/crash_themes.txt"
-  echo "| Thèmes / édition | ❌ plantage, voir crash_themes.txt |" >> "$REPORT"
+  adb logcat -d -b crash > "$OUT/crash_secondaires.txt"
+  echo "- ❌ plantage, voir crash_secondaires.txt" >> "$REPORT"
   FAILS=$((FAILS + 1))
 fi
 

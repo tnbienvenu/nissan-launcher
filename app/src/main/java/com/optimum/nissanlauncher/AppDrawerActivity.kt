@@ -1,6 +1,7 @@
 package com.optimum.nissanlauncher
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,10 @@ class AppDrawerActivity : Activity() {
     private var allApps: List<AppEntry> = emptyList()
     private var shown: List<AppEntry> = emptyList()
     private lateinit var adapter: BaseAdapter
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(MainActivity.frenchContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.apply(this)

@@ -28,7 +28,7 @@ jobs:
           gradle-version: "8.7"
 
       - name: Compiler
-        run: gradle assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon
 
       - name: Renommer l'APK
         run: cp app/build/outputs/apk/release/app-release.apk NissanLauncher.apk
