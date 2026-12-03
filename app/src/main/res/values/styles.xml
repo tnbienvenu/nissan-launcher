@@ -48,6 +48,7 @@
         <item name="nlProgress">#FFFFFFFF</item>
         <item name="nlProgressTrack">#47FFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
     <style name="Theme.Nissan.Ntg.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/ntg_window</item>
@@ -85,6 +86,7 @@
         <item name="nlProgress">#FFFFFFFF</item>
         <item name="nlProgressTrack">#40FFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <style name="Theme.Nissan.Mbux.Jour" parent="Theme.Nissan.Base">
@@ -123,6 +125,7 @@
         <item name="nlProgress">#FF7FD0FF</item>
         <item name="nlProgressTrack">#24FFFFFF</item>
         <item name="nlAmbient">#FF7FD0FF</item>
+        <item name="nlLightBars">false</item>
     </style>
     <style name="Theme.Nissan.Mbux.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/mbux_window</item>
@@ -160,6 +163,7 @@
         <item name="nlProgress">#FF3FA9FF</item>
         <item name="nlProgressTrack">#24FFFFFF</item>
         <item name="nlAmbient">#FF3FA9FF</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <style name="Theme.Nissan.Obsidian.Jour" parent="Theme.Nissan.Base">
@@ -198,6 +202,7 @@
         <item name="nlProgress">#FFF0F3F6</item>
         <item name="nlProgressTrack">#26FFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
     <style name="Theme.Nissan.Obsidian.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/obsidian_window</item>
@@ -235,6 +240,7 @@
         <item name="nlProgress">#FFD4D9E0</item>
         <item name="nlProgressTrack">#26FFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <style name="Theme.Nissan.Glacier.Jour" parent="Theme.Nissan.Base">
@@ -273,6 +279,7 @@
         <item name="nlProgress">#FFFFFFFF</item>
         <item name="nlProgressTrack">#66FFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">true</item>
     </style>
     <style name="Theme.Nissan.Glacier.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/glacier_window</item>
@@ -310,6 +317,7 @@
         <item name="nlProgress">#FFFFFFFF</item>
         <item name="nlProgressTrack">#4DFFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <style name="Theme.Nissan.Ios.Jour" parent="Theme.Nissan.Base">
@@ -348,6 +356,7 @@
         <item name="nlProgress">#FF1F3566</item>
         <item name="nlProgressTrack">#4D7887B4</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">true</item>
     </style>
     <style name="Theme.Nissan.Ios.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/ios_window_nuit</item>
@@ -385,6 +394,7 @@
         <item name="nlProgress">#FFFFFFFF</item>
         <item name="nlProgressTrack">#4DFFFFFF</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <style name="Theme.Nissan.Aurora.Jour" parent="Theme.Nissan.Base">
@@ -423,6 +433,7 @@
         <item name="nlProgress">#FF0B7A6B</item>
         <item name="nlProgressTrack">#4D7F96AA</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">true</item>
     </style>
     <style name="Theme.Nissan.Aurora.Nuit" parent="Theme.Nissan.Base">
         <item name="android:windowBackground">@drawable/aurora_window_nuit</item>
@@ -460,6 +471,7 @@
         <item name="nlProgress">#FF5FE0C8</item>
         <item name="nlProgressTrack">#4D7F96AA</item>
         <item name="nlAmbient">#00000000</item>
+        <item name="nlLightBars">false</item>
     </style>
 
     <!-- Thème de démarrage (manifeste) : NTG Chrome jour -->

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par scripts/gen_themes.py — thème de base pour Android 8.1 et plus. -->
+<resources>
+    <style name="Theme.Nissan.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">?attr/nlAccent</item>
+        <item name="android:colorPrimary">?attr/nlBg</item>
+        <item name="android:colorPrimaryDark">?attr/nlBg</item>
+        <item name="android:statusBarColor">?attr/nlBg</item>
+        <item name="android:navigationBarColor">?attr/nlBg</item>
+        <item name="android:textColorPrimary">?attr/nlText</item>
+        <item name="android:textColorSecondary">?attr/nlSecondary</item>
+        <item name="android:windowLightNavigationBar">?attr/nlLightBars</item>
+    </style>
+</resources>

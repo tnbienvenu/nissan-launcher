@@ -145,6 +145,8 @@ FAMILY_FILE = {"Ntg": "ntg", "Mbux": "mbux", "Obsidian": "obsidian", "Glacier": 
 
 def main():
     attrs = "\n".join(f'    <attr name="{a}" format="color" />' for a in ATTRS)
+    attrs += '\n    <!-- true : fond clair, icônes sombres dans la barre de navigation (Android 8.1+) -->'
+    attrs += '\n    <attr name="nlLightBars" format="boolean" />'
     (RES / "attrs.xml").write_text(f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par scripts/gen_themes.py — couleurs de thème lues via ?attr/… -->
 <resources>
@@ -176,6 +178,8 @@ def main():
             out.append(f'        <item name="android:windowBackground">@drawable/{window}</item>')
             for a in ATTRS:
                 out.append(f'        <item name="{a}">{vals[a]}</item>')
+            light = mode == "Jour" and fam in ("Glacier", "Ios", "Aurora")
+            out.append(f'        <item name="nlLightBars">{"true" if light else "false"}</item>')
             out.append("    </style>")
         out.append("")
     out += ['    <!-- Thème de démarrage (manifeste) : NTG Chrome jour -->',
@@ -198,5 +202,19 @@ def main():
     print("12 styles générés,", len(ATTRS), "attributs")
 
 
+def write_v27():
+    """Android 8.1+ : barre de navigation à icônes sombres sur les thèmes clairs."""
+    import re
+    text = (RES / "styles.xml").read_text(encoding="utf-8")
+    base = re.search(r'    <style name="Theme.Nissan.Base".*?</style>', text, re.S).group(0)
+    base = base.replace("    </style>", '        <item name="android:windowLightNavigationBar">?attr/nlLightBars</item>\n    </style>')
+    v27 = RES.parent / "values-v27"
+    v27.mkdir(exist_ok=True)
+    (v27 / "styles.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n'
+        "<!-- Généré par scripts/gen_themes.py — thème de base pour Android 8.1 et plus. -->\n"
+        f"<resources>\n{base}\n</resources>\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     main()
+    write_v27()

@@ -194,8 +194,15 @@ for THEME in ntg_chrome samsung_aurora; do
     echo "- ${THEME}_edit_menu.png : menu de personnalisation" >> "$REPORT"
     if tap "$OUT/${THEME}_edit_menu.xml" text "Choisir une icône"; then sleep 2; snap "${THEME}_icon_grid"
       echo "- ${THEME}_icon_grid.png : grille des icônes (début)" >> "$REPORT"
-      adb shell input swipe 640 560 640 200 400; sleep 2; snap "${THEME}_icon_grid_2"
-      adb shell input swipe 640 560 640 200 400; sleep 2; snap "${THEME}_icon_grid_3"
+      # défilement dans la grille : de la 2e rangée (« Bluetooth ») vers le titre de la boîte
+      FROM=$(python3 scripts/ui_tap.py "$OUT/${THEME}_icon_grid.xml" text "Bluetooth")
+      TO=$(python3 scripts/ui_tap.py "$OUT/${THEME}_icon_grid.xml" text "Choisir une icône")
+      if [ -n "$FROM" ] && [ -n "$TO" ]; then
+        set -- $FROM $TO
+        adb shell input swipe "$1" "$2" "$1" "$4" 600; sleep 2; snap "${THEME}_icon_grid_2"
+        adb shell input swipe "$1" "$2" "$1" "$4" 600; sleep 2; snap "${THEME}_icon_grid_3"
+        adb shell input swipe "$1" "$2" "$1" "$4" 600; sleep 2; snap "${THEME}_icon_grid_4"
+      fi
       echo "- ${THEME}_icon_grid_2/3.png : grille des icônes (suite)" >> "$REPORT"
       adb shell input keyevent 4; sleep 1
     else

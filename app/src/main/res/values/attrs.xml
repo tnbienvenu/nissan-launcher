@@ -35,4 +35,6 @@
     <attr name="nlProgress" format="color" />
     <attr name="nlProgressTrack" format="color" />
     <attr name="nlAmbient" format="color" />
+    <!-- true : fond clair, icônes sombres dans la barre de navigation (Android 8.1+) -->
+    <attr name="nlLightBars" format="boolean" />
 </resources>
