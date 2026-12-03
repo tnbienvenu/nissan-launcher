@@ -151,6 +151,16 @@ Ces chiffres sont des estimations. Seules les captures du banc de test font foi.
 - contrastes WCAG des 12 styles : 0 échec après correction (bleu de jour NTG un peu plus profond derrière les textes, accents Glacier et Aurora plus soutenus, carte média Glacier assombrie) ;
 - banc GitHub : applications factices aux vrais noms de paquets (module `stubs/`, jamais livré), captures des 6 thèmes × jour/nuit × 4 configurations, du tiroir, du menu Paramètres, du sélecteur de thèmes, du menu de personnalisation et de la grille d'icônes, sur Android 7, 10 et 13.
 
+**Résultat final du banc (commit c7e4d82)** : Android 7 et Android 10 : 0 anomalie, toutes configurations. Android 13 : 8 remarques, toutes en 1024×600 à 160 dpi. Cet écran de 600 dp de large est traité comme une tablette : Android 13 y superpose par moments sa barre des tâches au moment du relevé, alors que la capture d'écran est correcte. L'AI Box (environ 853×432 dp) n'est pas concernée.
+
+**Corrections apportées grâce aux captures** :
+- plantages sous Android 7 (dégradés radiaux colorés par le thème, police héritée du thème sur des textes en majuscules) ;
+- vue manquante dans le palier compact ;
+- boutons média rognés ;
+- date repassée en anglais après un changement de configuration ;
+- favoris compacts sur une rangée ;
+- barre de navigation à icônes sombres sur les thèmes clairs (Android 8.1+).
+
 **Réserves v1.4** :
 - polices : sans-serif du système uniquement (pas de police embarquée) ;
 - pas de flou réel derrière les panneaux MBUX et iOS : transparences et dégradés ;
