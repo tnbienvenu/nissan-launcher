@@ -459,7 +459,7 @@ class MainActivity : Activity() {
             val rowLayout = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-                    .apply { if (row == 1) topMargin = (4 * resources.displayMetrics.density).toInt() }
+                    .apply { if (row == 1) topMargin = ((if (compact) 2 else 4) * resources.displayMetrics.density).toInt() }
             }
             for (col in 0 until 2) {
                 val slot = slots[row * 2 + col]

@@ -149,7 +149,7 @@
                      progression existent (identifiants du moteur) mais sont masqués, faute de hauteur. -->
                 <LinearLayout android:id="@+id/mediaCard" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:background="@drawable/ck_glass" android:clickable="true" android:focusable="true" android:gravity="center_vertical"
-                    android:orientation="horizontal" android:paddingBottom="4dp" android:paddingEnd="4dp" android:paddingStart="10dp" android:paddingTop="4dp">
+                    android:orientation="horizontal" android:paddingBottom="2dp" android:paddingEnd="4dp" android:paddingStart="10dp" android:paddingTop="2dp">
                     <ImageView android:id="@+id/mediaArt" android:layout_width="@dimen/cover" android:layout_height="@dimen/cover"
                         android:background="@drawable/ck_art" android:contentDescription="@string/album_art" android:padding="@dimen/art_pad"
                         android:src="@drawable/ic_ck_music" android:tint="#FFFFFFFF" android:visibility="gone" />
@@ -177,7 +177,7 @@
                         android:src="@drawable/ic_next" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/favGrid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-                    android:layout_marginTop="4dp" android:orientation="vertical" />
+                    android:layout_marginTop="2dp" android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
