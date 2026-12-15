@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glacier Smart Cockpit — palier compact (< 400 dp de haut, ex. 800×480 à 240 dpi = 533×320 dp).
+     Éléments secondaires masqués (assistant, carte véhicule, repère Accueil, Musique) plutôt que de réduire
+     les cibles tactiles. Identifiants exigés par le moteur conservés (mediaSource et progression présents, masqués). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:baselineAligned="false" android:orientation="horizontal" android:padding="@dimen/pad">
+
+    <LinearLayout android:id="@+id/rail" android:layout_width="@dimen/rail_w" android:layout_height="match_parent"
+        android:background="@drawable/ck_glass" android:gravity="center_horizontal" android:orientation="vertical"
+        android:paddingBottom="6dp" android:paddingTop="4dp">
+        <FrameLayout android:id="@+id/railNav" android:layout_width="64dp" android:layout_height="64dp"
+            android:background="@drawable/ck_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/rail_nav">
+            <ImageView android:layout_width="@dimen/rail_icon" android:layout_height="@dimen/rail_icon" android:layout_gravity="center"
+                android:contentDescription="@null" android:src="@drawable/ic_ck_nav" android:tint="?attr/nlIconBase" />
+        </FrameLayout>
+        <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+        <FrameLayout android:id="@+id/railPhone" android:layout_width="64dp" android:layout_height="64dp"
+            android:background="@drawable/ck_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/rail_phone">
+            <ImageView android:layout_width="@dimen/rail_icon" android:layout_height="@dimen/rail_icon" android:layout_gravity="center"
+                android:contentDescription="@null" android:src="@drawable/ic_ck_phone" android:tint="?attr/nlIconBase" />
+        </FrameLayout>
+        <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+        <FrameLayout android:id="@+id/btnApps" android:layout_width="64dp" android:layout_height="64dp"
+            android:background="@drawable/ck_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/apps">
+            <ImageView android:layout_width="@dimen/rail_icon" android:layout_height="@dimen/rail_icon" android:layout_gravity="center"
+                android:contentDescription="@null" android:src="@drawable/ic_ck_apps" android:tint="?attr/nlIconBase" />
+        </FrameLayout>
+        <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+        <FrameLayout android:id="@+id/btnSettings" android:layout_width="64dp" android:layout_height="64dp"
+            android:background="@drawable/ck_rail_item" android:clickable="true" android:focusable="true" android:contentDescription="@string/settings">
+            <ImageView android:layout_width="@dimen/rail_icon" android:layout_height="@dimen/rail_icon" android:layout_gravity="center"
+                android:contentDescription="@null" android:src="@drawable/ic_ck_settings" android:tint="?attr/nlIconBase" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginStart="@dimen/gap" android:orientation="vertical">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/top_h"
+            android:baselineAligned="false" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/weatherCard" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:background="@drawable/ck_glass" android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingEnd="8dp" android:paddingStart="@dimen/card_pad">
+                <TextView android:id="@+id/weatherIcon" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🌡️" android:textSize="@dimen/text_weather_icon" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1"
+                        android:text="@string/weather_place" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" />
+                    <TextView android:id="@+id/weatherText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1"
+                        android:text="@string/weather_loading" android:textColor="?attr/nlText" android:textSize="@dimen/text_temp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/clockCard" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15"
+                android:layout_marginStart="@dimen/gap" android:background="@drawable/ck_glass" android:gravity="center_vertical"
+                android:orientation="horizontal" android:paddingEnd="8dp" android:paddingStart="@dimen/card_pad">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-light" android:format12Hour="HH:mm" android:format24Hour="HH:mm"
+                        android:includeFontPadding="false" android:maxLines="1" android:textColor="?attr/nlText" android:textSize="@dimen/text_clock" />
+                    <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:ellipsize="end" android:format12Hour="EEEE d MMMM" android:format24Hour="EEEE d MMMM" android:maxLines="1"
+                        android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_date" />
+                </LinearLayout>
+                <ImageView android:id="@+id/statusWifi" android:layout_width="@dimen/status_icon" android:layout_height="@dimen/status_icon"
+                    android:contentDescription="@string/status_wifi" android:src="@drawable/ic_ck_wifi" android:tint="?attr/nlIconBase" />
+                <ImageView android:id="@+id/statusBt" android:layout_width="@dimen/status_icon" android:layout_height="@dimen/status_icon"
+                    android:layout_marginStart="4dp" android:contentDescription="@string/status_bluetooth" android:src="@drawable/ic_ck_bt"
+                    android:tint="?attr/nlIconBase" />
+                <ImageView android:id="@+id/statusMobile" android:layout_width="@dimen/status_icon" android:layout_height="@dimen/status_icon"
+                    android:layout_marginStart="4dp" android:contentDescription="@string/status_mobile" android:src="@drawable/ic_ck_signal"
+                    android:tint="?attr/nlIconBase" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:layout_marginTop="@dimen/gap" android:baselineAligned="false" android:orientation="horizontal">
+
+            <FrameLayout android:id="@+id/mapCard" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="43"
+                android:background="@drawable/ck_glass">
+                <FrameLayout android:id="@+id/mapContainer" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:layout_margin="1dp" android:layout_marginBottom="3dp" />
+                <LinearLayout android:id="@+id/mapFallback" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:clickable="true" android:focusable="true" android:foreground="?android:attr/selectableItemBackground"
+                    android:gravity="center" android:orientation="vertical" android:paddingBottom="74dp" android:paddingTop="40dp" android:visibility="gone">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:contentDescription="@null"
+                        android:src="@drawable/ntg_google_maps" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                        android:fontFamily="sans-serif-medium" android:gravity="center" android:text="@string/maps_open"
+                        android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+                    <TextView android:id="@+id/mapFallbackReason" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:gravity="center" android:maxLines="2" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_small" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/mapHeader" android:layout_width="match_parent" android:layout_height="@dimen/map_header_h"
+                    android:background="@drawable/ck_map_header" android:clickable="true" android:focusable="true"
+                    android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
+                        android:src="@drawable/ic_ck_pin" android:tint="#FFE8453C" />
+                    <TextView android:id="@+id/mapTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:fontFamily="sans-serif-medium" android:maxLines="1"
+                        android:text="@string/maps_title" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/mapControls" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="end|top" android:layout_marginEnd="6dp" android:layout_marginTop="44dp" android:orientation="vertical">
+                    <FrameLayout android:id="@+id/btnRecenter" android:layout_width="64dp" android:layout_height="64dp"
+                        android:background="@drawable/ck_chip" android:clickable="true" android:focusable="true" android:contentDescription="@string/maps_recenter">
+                        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
+                            android:contentDescription="@null" android:src="@drawable/ic_ck_locate" android:tint="?attr/nlAccentText" />
+                    </FrameLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/mapBanner" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal|top" android:layout_marginTop="@dimen/banner_top" android:background="@drawable/ck_banner"
+                    android:gravity="center_vertical" android:minHeight="64dp" android:orientation="horizontal"
+                    android:paddingEnd="6dp" android:paddingStart="10dp" android:visibility="gone">
+                    <ImageView android:id="@+id/mapBannerIcon" android:layout_width="24dp" android:layout_height="24dp"
+                        android:contentDescription="@null" android:src="@drawable/ic_ck_gpsoff" android:tint="?attr/nlAccentText" />
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp"
+                        android:layout_marginStart="6dp" android:orientation="vertical">
+                        <TextView android:id="@+id/mapBannerText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxLines="2" android:maxWidth="150dp" android:textColor="?attr/nlText" android:textSize="@dimen/text_sec" />
+                        <TextView android:id="@+id/mapBannerSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/mapBannerAction" android:layout_width="wrap_content" android:layout_height="56dp"
+                        android:background="@drawable/ck_chip_accent" android:clickable="true" android:focusable="true" android:gravity="center"
+                        android:minWidth="64dp" android:paddingEnd="10dp" android:paddingStart="10dp" android:text="@string/allow"
+                        android:textColor="?attr/nlOnAccentFill" android:textSize="@dimen/text_sec" android:visibility="gone" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|bottom"
+                    android:layout_margin="6dp" android:orientation="horizontal">
+                    <FrameLayout android:id="@+id/btnHome" android:layout_width="64dp" android:layout_height="64dp"
+                        android:background="@drawable/ck_chip" android:clickable="true" android:focusable="true" android:contentDescription="@string/dest_home">
+                        <ImageView android:id="@+id/btnHomeIcon" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
+                            android:contentDescription="@null" android:src="@drawable/ic_ck_home" android:tint="?attr/nlAccentText" />
+                    </FrameLayout>
+                    <FrameLayout android:id="@+id/btnWork" android:layout_width="64dp" android:layout_height="64dp" android:layout_marginStart="6dp"
+                        android:background="@drawable/ck_chip" android:clickable="true" android:focusable="true" android:contentDescription="@string/dest_work">
+                        <ImageView android:id="@+id/btnWorkIcon" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
+                            android:contentDescription="@null" android:src="@drawable/ic_ck_work" android:tint="?attr/nlAccentText" />
+                    </FrameLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="57"
+                android:layout_marginStart="@dimen/gap" android:orientation="vertical">
+                <LinearLayout android:id="@+id/mediaCard" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/ck_glass" android:clickable="true" android:focusable="true" android:orientation="vertical"
+                    android:paddingBottom="4dp" android:paddingEnd="8dp" android:paddingStart="8dp" android:paddingTop="4dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView android:id="@+id/mediaArt" android:layout_width="@dimen/cover" android:layout_height="@dimen/cover"
+                            android:background="@drawable/ck_art" android:contentDescription="@string/album_art" android:scaleType="centerCrop"
+                            android:src="@drawable/ic_music" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:layout_marginStart="8dp" android:orientation="vertical">
+                            <TextView android:id="@+id/mediaSource" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:visibility="gone" />
+                            <TextView android:id="@+id/mediaTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1"
+                                android:text="@string/media_idle_title" android:textColor="?attr/nlText" android:textSize="@dimen/text_title" />
+                            <TextView android:id="@+id/mediaArtist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                android:ellipsize="end" android:maxLines="1" android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_sec" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <TextView android:id="@+id/mediaPosition" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:visibility="gone" />
+                    <ProgressBar android:id="@+id/mediaProgress" style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent" android:layout_height="4dp" android:progressDrawable="@drawable/ck_progress"
+                        android:visibility="gone" />
+                    <TextView android:id="@+id/mediaDuration" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:visibility="gone" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                        android:orientation="horizontal">
+                        <ImageButton android:id="@+id/btnPrev" style="@style/MediaButton" android:contentDescription="@string/previous"
+                            android:src="@drawable/ic_prev" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <ImageButton android:id="@+id/btnPlay" style="@style/MediaButton" android:background="@drawable/ck_btn_main"
+                            android:contentDescription="@string/play_pause" android:src="@drawable/ic_play" android:tint="?attr/nlOnAccent" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <ImageButton android:id="@+id/btnNext" style="@style/MediaButton" android:contentDescription="@string/next"
+                            android:src="@drawable/ic_next" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/favGrid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                    android:layout_marginTop="2dp" android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

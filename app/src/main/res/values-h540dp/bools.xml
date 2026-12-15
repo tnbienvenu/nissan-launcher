@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Éléments affichés au palier grand (≥ 540 dp). Généré par scripts/gen_cockpit.py -->
+<resources>
+    <bool name="show_progress">true</bool>
+    <bool name="show_weather_details">true</bool>
+    <bool name="show_vehicle_hint">true</bool>
+</resources>

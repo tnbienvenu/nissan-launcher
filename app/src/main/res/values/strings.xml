@@ -56,23 +56,10 @@
 
     <!-- Menu Paramètres -->
     <string name="menu_title">Nissan Launcher</string>
-    <string name="menu_theme">Thème : %1$s</string>
     <string name="menu_reset_favorites">Réinitialiser les raccourcis</string>
-    <string name="menu_reset_theme">Revenir au thème NTG Chrome</string>
     <string name="menu_android_settings">Paramètres Android</string>
     <string name="reset_confirm">Les 6 raccourcis, leurs noms et leurs icônes personnalisées seront remis à zéro.</string>
     <string name="reset">Réinitialiser</string>
-    <string name="choose_theme">Choisir un thème</string>
-
-    <string name="theme_ntg_chrome">NTG Chrome</string>
-    <string name="theme_mbux_sapphire">MBUX Sapphire</string>
-    <string name="theme_obsidian">Obsidian Black</string>
-    <string name="theme_glacier">Glacier Day</string>
-    <string name="theme_ios_glass">iOS Glass</string>
-    <string name="theme_samsung_aurora">Samsung Aurora</string>
-
-    <string name="shortcuts">Raccourcis</string>
-    <string name="long_press_hint">Appui long : personnaliser</string>
 
     <!-- v1.4 : jour / nuit -->
     <string name="menu_day_night">Mode d\'affichage : %1$s</string>
@@ -80,9 +67,8 @@
     <string name="day_night_day">Jour</string>
     <string name="day_night_night">Nuit</string>
     <string name="choose_day_night">Mode d\'affichage</string>
-    <string name="icon_auto">Automatique (selon le thème)</string>
+    <string name="icon_auto">Automatique</string>
     <string name="icon_section_ntg">Icônes NTG Chrome</string>
-    <string name="icon_section_theme">Icônes du thème</string>
 
     <!-- v1.4 : les 25 icônes NTG Chrome (sélecteur d\'icônes) -->
     <string name="ntg_icon_android_auto">Android Auto</string>
@@ -110,4 +96,75 @@
     <string name="ntg_icon_waze">Waze</string>
     <string name="ntg_icon_whatsapp">WhatsApp</string>
     <string name="ntg_icon_youtube">YouTube</string>
+
+    <!-- v2.0 : Glacier Smart Cockpit -->
+    <string name="home_indicator">Accueil (écran actuel)</string>
+    <string name="rail_nav">Navigation</string>
+    <string name="rail_music">Musique</string>
+    <string name="rail_phone">Téléphone</string>
+    <string name="assistant_title">Assistant vocal</string>
+    <string name="assistant_sub">Touchez pour parler</string>
+    <string name="assistant_unavailable">Non disponible sur cet appareil</string>
+    <string name="phone_unavailable">Aucune application téléphone</string>
+    <string name="weather_place">Abidjan</string>
+    <string name="weather_details">Humidité %1$d %%\nVent %2$d km/h</string>
+    <string name="status_wifi">Wi-Fi</string>
+    <string name="status_mobile">Données mobiles</string>
+    <string name="status_bluetooth">Bluetooth</string>
+
+    <string name="maps_title">Google Maps</string>
+    <string name="maps_open">Ouvrir Google Maps</string>
+    <string name="maps_no_key">Carte intégrée indisponible : clé Maps non configurée</string>
+    <string name="maps_no_play">Carte intégrée indisponible : services Google Play absents</string>
+    <string name="maps_recenter">Recentrer sur ma position</string>
+    <string name="maps_traffic">Afficher ou masquer le trafic</string>
+    <string name="maps_position_unknown">Position encore inconnue</string>
+    <string name="gps_unavailable">Position GPS indisponible</string>
+    <string name="gps_unavailable_sub">Carte consultable, guidage possible</string>
+    <string name="offline">Hors connexion</string>
+    <string name="offline_sub">Zones déjà chargées seulement</string>
+    <string name="location_denied">Localisation non autorisée</string>
+    <string name="allow">Autoriser</string>
+
+    <string name="dest_home">Domicile</string>
+    <string name="dest_work">Bureau</string>
+    <string name="dest_define_home">Définir Domicile</string>
+    <string name="dest_define_work">Définir Bureau</string>
+    <string name="dest_dialog_hint">Adresse (ex. : rue, quartier, commune)</string>
+    <string name="dest_use_position">Position actuelle</string>
+    <string name="dest_clear">Effacer</string>
+    <string name="dest_saved_position">Position enregistrée</string>
+    <string name="dest_no_app">Ni Google Maps ni Waze n\'est installé</string>
+    <string name="nav_app_title">Application de guidage</string>
+    <string name="nav_app_maps">Google Maps</string>
+    <string name="nav_app_waze">Waze</string>
+
+    <string name="vehicle_title">Nissan Rogue</string>
+    <string name="vehicle_year">2021</string>
+    <string name="vehicle_photo_hint">Appui long : votre photo</string>
+    <string name="vehicle_menu_title">Carte véhicule</string>
+    <string name="vehicle_choose_photo">Choisir une photo…</string>
+    <string name="vehicle_silhouette">Revenir à la silhouette</string>
+    <string name="vehicle_hide">Masquer la carte véhicule</string>
+    <string name="vehicle_show">Afficher la carte véhicule</string>
+    <string name="vehicle_photo_ok">Photo enregistrée</string>
+
+    <string name="menu_edit_home">Modifier l\'accueil (à l\'arrêt)</string>
+    <string name="menu_backup">Sauvegarder les favoris…</string>
+    <string name="menu_restore">Restaurer les favoris…</string>
+    <string name="menu_diagnostic">Diagnostic</string>
+    <string name="edit_home_title">Modifier l\'accueil — véhicule à l\'arrêt</string>
+    <string name="edit_transparency">Transparence des panneaux : %1$s</string>
+    <string name="transparency_standard">Standard</string>
+    <string name="transparency_more">Plus transparente</string>
+    <string name="transparency_max">Très transparente</string>
+    <string name="edit_reset_display">Rétablir l\'affichage d\'origine</string>
+    <string name="edit_nav_app">Guidage avec : %1$s</string>
+    <string name="backup_ok">Favoris sauvegardés</string>
+    <string name="restore_ok">Favoris restaurés</string>
+    <string name="restore_invalid">Fichier de sauvegarde illisible</string>
+    <string name="restore_confirm">Les favoris actuels seront remplacés par ceux du fichier.</string>
+    <string name="restore">Restaurer</string>
+
+    <string name="diag_title">Diagnostic</string>
 </resources>

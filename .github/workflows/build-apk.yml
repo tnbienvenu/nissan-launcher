@@ -27,7 +27,25 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      # Clé de signature fixe (v2.0) : uniquement si les secrets existent ; sinon clé de debug.
+      - name: Clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signature : clé fixe"
+          else
+            echo "Signature : clé de debug (secret KEYSTORE_B64 absent)"
+          fi
+
       - name: Compiler
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: gradle :app:assembleRelease --no-daemon
 
       - name: Renommer l'APK

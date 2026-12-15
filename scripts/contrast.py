@@ -20,9 +20,9 @@ def load_themes():
         styles[s.get("name")] = (s.get("parent"), {k: v for k, v in items.items() if k.startswith("nl")})
     themes = {}
     for name, (parent, items) in styles.items():
-        if not name.startswith("Theme.Nissan.") or "nlBg" not in items:
+        if not name.startswith(("Theme.Nissan.", "Theme.Cockpit.")) or "nlBg" not in items:
             continue
-        themes[name.removeprefix("Theme.Nissan.")] = dict(items)
+        themes[name.split(".", 1)[1]] = dict(items)
     return themes
 
 
@@ -71,7 +71,7 @@ def main():
             name,
             worst("nlText", ["nlCard"], 4.5),
             worst("nlSecondary", ["nlCard"], 4.5),
-            worst("nlAccent", ["nlCard"], 4.5),
+            worst("nlAccentText" if "nlAccentText" in t else "nlAccent", ["nlCard"], 4.5),
             worst("nlHint", ["nlCard"], 4.5),
             worst("nlText", ["nlFavFill"], 4.5),
             worst("nlIconBase", ["nlCard"], 3.0),

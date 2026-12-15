@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Généré par scripts/gen_family_res.py -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item android:top="3dp"><shape android:shape="rectangle"><solid android:color="#0F3C5A82" /><corners android:radius="@dimen/corner_l" /></shape></item>
-  <item android:bottom="3dp"><shape android:shape="rectangle"><solid android:color="?attr/nlCard" /><corners android:radius="@dimen/corner_l" /></shape></item>
-</layer-list>

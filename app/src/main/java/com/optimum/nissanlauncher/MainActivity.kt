@@ -12,12 +12,14 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
+import android.speech.RecognizerIntent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -45,15 +47,22 @@ class MainActivity : Activity() {
         private const val KEY_INIT = "init_done"
         private const val KEY_LAST_MEDIA = "last_media_pkg"
         private const val REQ_IMPORT_ICON = 41
+        private const val REQ_VEHICLE_PHOTO = 45
+        private const val REQ_BACKUP = 46
+        private const val REQ_RESTORE = 47
+        /** Favori 1 = carte Google Maps, favori 2 = carte musique, favoris 3 à 6 = raccourcis. */
+        private const val SLOT_MAP = 0
+        private const val SLOT_MEDIA = 1
+        private val SHORTCUT_SLOTS = 2 until 6
         private const val STATE_PENDING_SLOT = "pending_icon_slot"
         private fun favKey(slot: Int) = "fav_$slot"
 
-        /** Favoris de démonstration (1re installation, si installés) ; Nissan Média passe en tête. */
-        private val DEFAULT_FAVORITES = listOf(
-            "com.google.android.apps.maps",
-            "com.waze",
+        /** Favoris de démonstration (1re installation seulement, si installés) : carte, puis raccourcis 3 à 6. */
+        private const val DEFAULT_MAP_APP = "com.google.android.apps.maps"
+        private val DEFAULT_SHORTCUTS = listOf(
             "org.videolan.vlc",
             "com.google.android.youtube",
+            "com.waze",
             "com.android.chrome"
         )
 
@@ -96,8 +105,13 @@ class MainActivity : Activity() {
     private var mediaPosition: TextView? = null
     private var mediaDuration: TextView? = null
 
-    private lateinit var launcherTheme: ThemeManager.LauncherTheme
     private var appliedStyle = 0
+    private var mapCard: MapCard? = null
+    private lateinit var status: StatusIndicators
+    private lateinit var destinations: Destinations
+    private lateinit var vehicle: VehicleCard
+    private var weatherDetails: TextView? = null
+    private val showProgress by lazy { resources.getBoolean(R.bool.show_progress) }
 
     // Média
     private var sessionManager: MediaSessionManager? = null
@@ -151,9 +165,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         appliedStyle = ThemeManager.apply(this)
-        launcherTheme = ThemeManager.current(this)
         super.onCreate(savedInstanceState)
-        setContentView(launcherTheme.layoutRes)
+        setContentView(R.layout.activity_main)
         prefs = getSharedPreferences("launcher", MODE_PRIVATE)
         store = FavoriteStore(this, prefs)
         pendingIconSlot = savedInstanceState?.getInt(STATE_PENDING_SLOT, -1) ?: -1
@@ -169,6 +182,8 @@ class MainActivity : Activity() {
         mediaProgress = findViewById(R.id.mediaProgress)
         mediaPosition = findViewById(R.id.mediaPosition)
         mediaDuration = findViewById(R.id.mediaDuration)
+        weatherDetails = findViewById(R.id.weatherDetails)
+        mediaArt.clipToOutline = true
 
         findViewById<View>(R.id.btnApps).setOnClickListener {
             startActivity(Intent(this, AppDrawerActivity::class.java))
@@ -188,9 +203,168 @@ class MainActivity : Activity() {
             controller?.transportControls?.skipToNext()
         }
         btnPlay.setOnClickListener { togglePlayPause() }
-        findViewById<View>(R.id.mediaCard).setOnClickListener { onMediaCardClick() }
+        findViewById<View>(R.id.mediaCard).apply {
+            setOnClickListener { onMediaCardClick() }
+            setOnLongClickListener { editSlot(SLOT_MEDIA); true }
+        }
 
+        destinations = Destinations(this)
+        vehicle = VehicleCard(this)
+        status = StatusIndicators(this) { online -> mapCard?.setOnline(online) }
+        bindCockpit()
         initDefaultFavorites()
+
+        mapCard = MapCard(this, ThemeManager.isNight(this)) { openSlotApp(SLOT_MAP) }.also { it.onCreate(savedInstanceState) }
+        applyGlassAlpha()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        mapCard?.onStart()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        mapCard?.onStop()
+    }
+
+    override fun onDestroy() {
+        mapCard?.onDestroy()
+        super.onDestroy()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        mapCard?.onLowMemory()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == MapCard.REQ_LOCATION) mapCard?.onPermissionsResult()
+    }
+
+    // ---------------------------------------------------------------- cockpit : rail, assistant, carte, véhicule
+
+    private fun bindCockpit() {
+        findViewById<View?>(R.id.railNav)?.setOnClickListener { openNavigationApp() }
+        findViewById<View?>(R.id.railMusic)?.setOnClickListener { onMediaCardClick() }
+        findViewById<View?>(R.id.railPhone)?.setOnClickListener { openPhone() }
+        findViewById<View?>(R.id.assistantCard)?.setOnClickListener { openAssistant() }
+        if (findViewById<View?>(R.id.assistantCard) != null && assistantIntent() == null) {
+            findViewById<TextView>(R.id.assistantSub).setText(R.string.assistant_unavailable)
+            findViewById<View>(R.id.assistantCard).alpha = 0.6f
+        }
+        findViewById<View>(R.id.mapHeader).apply {
+            setOnClickListener { openSlotApp(SLOT_MAP) }
+            setOnLongClickListener { editSlot(SLOT_MAP); true }
+        }
+        for ((id, key) in listOf(R.id.btnHome to Destinations.HOME, R.id.btnWork to Destinations.WORK)) {
+            findViewById<View>(id).apply {
+                setOnClickListener {
+                    if (destinations.get(key) == null) editDestination(key)
+                    else if (!destinations.navigate(key)) toast(getString(R.string.dest_no_app))
+                }
+                setOnLongClickListener { editDestination(key); true }
+            }
+        }
+        findViewById<View?>(R.id.vehicleCard)?.setOnLongClickListener { showVehicleMenu(); true }
+        renderDestinations()
+        vehicle.render()
+    }
+
+    private fun renderDestinations() {
+        val defs = listOf(
+            Triple(Destinations.HOME, R.id.btnHomeLabel, R.id.btnHomeIcon) to Pair(R.string.dest_home, R.string.dest_define_home),
+            Triple(Destinations.WORK, R.id.btnWorkLabel, R.id.btnWorkIcon) to Pair(R.string.dest_work, R.string.dest_define_work)
+        )
+        for ((ids, labels) in defs) {
+            val defined = destinations.get(ids.first) != null
+            findViewById<TextView?>(ids.second)?.setText(if (defined) labels.first else labels.second)
+            findViewById<ImageView>(ids.third).setImageResource(
+                if (defined) (if (ids.first == Destinations.HOME) R.drawable.ic_ck_home else R.drawable.ic_ck_work) else R.drawable.ic_ck_plus
+            )
+        }
+    }
+
+    private fun editDestination(key: String) {
+        destinations.edit(key, mapCard?.lastFix) { renderDestinations() }
+    }
+
+    /** Transparence des panneaux réglée dans « Modifier l'accueil ». */
+    private fun applyGlassAlpha() {
+        val alpha = ThemeManager.glassAlpha(this)
+        for (id in intArrayOf(R.id.rail, R.id.assistantCard, R.id.weatherCard, R.id.clockCard, R.id.mapCard, R.id.mediaCard, R.id.lowerCard)) {
+            findViewById<View?>(id)?.background?.mutate()?.alpha = alpha
+        }
+    }
+
+    private fun openSlotApp(slot: Int) {
+        val pkg = store.packageAt(slot)
+        if (pkg == null || !Apps.launch(this, pkg)) pickFavorite(slot)
+    }
+
+    private fun editSlot(slot: Int) {
+        val entry = store.packageAt(slot)?.let { Apps.info(this, it) }
+        if (entry != null) showEditMenu(slot, entry) else pickFavorite(slot)
+    }
+
+    private fun openNavigationApp() {
+        val pkg = if (destinations.navApp() == Destinations.APP_WAZE) "com.waze" else "com.google.android.apps.maps"
+        if (!Apps.launch(this, pkg)) openSlotApp(SLOT_MAP)
+    }
+
+    private fun openPhone() {
+        try {
+            startActivity(Intent(Intent.ACTION_DIAL))
+        } catch (e: ActivityNotFoundException) {
+            toast(getString(R.string.phone_unavailable))
+        }
+    }
+
+    private fun assistantIntent(): Intent? =
+        listOf(Intent(Intent.ACTION_VOICE_COMMAND), Intent(Intent.ACTION_ASSIST), Intent(RecognizerIntent.ACTION_VOICE_SEARCH_HANDS_FREE))
+            .firstOrNull { it.resolveActivity(packageManager) != null }
+
+    private fun openAssistant() {
+        val intent = assistantIntent()
+        if (intent == null) {
+            toast(getString(R.string.assistant_unavailable))
+            return
+        }
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            toast(getString(R.string.assistant_unavailable))
+        }
+    }
+
+    private fun showVehicleMenu() {
+        val actions = mutableListOf<Pair<Int, () -> Unit>>(R.string.vehicle_choose_photo to { pickFile(REQ_VEHICLE_PHOTO, "image/*") })
+        if (vehicle.hasPhoto) actions += R.string.vehicle_silhouette to { vehicle.clearPhoto(); vehicle.render() }
+        actions += (if (vehicle.visible) R.string.vehicle_hide else R.string.vehicle_show) to {
+            vehicle.visible = !vehicle.visible
+            vehicle.render()
+        }
+        dialog()
+            .setTitle(R.string.vehicle_menu_title)
+            .setItems(actions.map { getString(it.first) as CharSequence }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Sélecteur de fichiers Android (aucune permission de stockage). */
+    private fun pickFile(request: Int, mime: String, create: String? = null) {
+        val intent = if (create != null) {
+            Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime)
+                .putExtra(Intent.EXTRA_TITLE, create)
+        } else {
+            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime)
+        }
+        try {
+            startActivityForResult(intent, request)
+        } catch (e: ActivityNotFoundException) {
+            toast(getString(R.string.picker_missing))
+        }
     }
 
     override fun onResume() {
@@ -206,6 +380,8 @@ class MainActivity : Activity() {
         hideStatusBar()
         buildFavorites()
         connectMedia()
+        status.start()
+        mapCard?.onResume()
         handler.removeCallbacks(weatherTicker)
         if (System.currentTimeMillis() - lastWeatherUpdate > WEATHER_REFRESH_MS) {
             handler.post(weatherTicker)
@@ -220,6 +396,8 @@ class MainActivity : Activity() {
         handler.removeCallbacks(themeTicker)
         handler.removeCallbacks(progressTicker)
         disconnectMedia()
+        status.stop()
+        mapCard?.onPause()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -257,46 +435,37 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- favoris
 
+    /** 1re installation uniquement : n'écrase jamais des préférences existantes. */
     private fun initDefaultFavorites() {
         if (prefs.getBoolean(KEY_INIT, false)) return
         val editor = prefs.edit()
-        val chosen = mutableListOf<String>()
-
-        // En premier : les apps dont le nom contient « Nissan » (ex. Nissan Média)
-        Apps.list(this)
-            .filter { it.label.contains("nissan", ignoreCase = true) }
-            .forEach { chosen.add(it.packageName) }
-
-        DEFAULT_FAVORITES
-            .filter { Apps.isInstalled(this, it) && it !in chosen }
-            .forEach { chosen.add(it) }
-
-        chosen.take(FAVORITE_SLOTS).forEachIndexed { slot, pkg ->
-            editor.putString(favKey(slot), pkg)
+        if (Apps.isInstalled(this, DEFAULT_MAP_APP)) editor.putString(favKey(SLOT_MAP), DEFAULT_MAP_APP)
+        Apps.list(this).firstOrNull { it.label.contains("nissan", ignoreCase = true) && it.packageName != packageName }
+            ?.let { editor.putString(favKey(SLOT_MEDIA), it.packageName) }
+        SHORTCUT_SLOTS.zip(DEFAULT_SHORTCUTS).forEach { (slot, pkg) ->
+            if (Apps.isInstalled(this, pkg)) editor.putString(favKey(slot), pkg)
         }
         editor.putBoolean(KEY_INIT, true).apply()
     }
 
+    /** Raccourcis 3 à 6 : 2 rangées de 2 tuiles. */
     private fun buildFavorites() {
         favGrid.removeAllViews()
-        val columns = resources.getInteger(launcherTheme.columnsRes).coerceIn(1, FAVORITE_SLOTS)
-        val rows = (FAVORITE_SLOTS + columns - 1) / columns
-        val margin = resources.getDimensionPixelSize(R.dimen.tile_margin)
-
-        for (row in 0 until rows) {
+        val slots = SHORTCUT_SLOTS.toList()
+        val compact = !showProgress
+        for (row in 0 until 2) {
             val rowLayout = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-                )
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+                    .apply { if (row == 1) topMargin = (4 * resources.displayMetrics.density).toInt() }
             }
-            for (col in 0 until columns) {
-                val slot = row * columns + col
-                if (slot >= FAVORITE_SLOTS) break
-                val tile = layoutInflater.inflate(launcherTheme.itemRes, rowLayout, false)
-                tile.layoutParams = LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f
-                ).apply { setMargins(margin, margin, margin, margin) }
+            for (col in 0 until 2) {
+                val slot = slots[row * 2 + col]
+                val tile = layoutInflater.inflate(R.layout.item_shortcut, rowLayout, false)
+                if (compact) {
+                    tile.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                        .apply { if (col == 1) marginStart = (4 * resources.displayMetrics.density).toInt() }
+                }
                 bindFavorite(tile, slot)
                 rowLayout.addView(tile)
             }
@@ -311,7 +480,7 @@ class MainActivity : Activity() {
         val entry = pkg?.let { Apps.info(this, it) }
 
         if (entry != null) {
-            icon.setImageDrawable(store.displayIcon(slot, entry, launcherTheme))
+            icon.setImageDrawable(store.displayIcon(slot, entry))
             label.text = store.displayLabel(slot, entry)
             tile.alpha = 1f
             tile.setOnClickListener {
@@ -418,7 +587,7 @@ class MainActivity : Activity() {
             Choice(getString(R.string.icon_original), entry.icon, source == FavoriteStore.SOURCE_APP) {
                 store.useAppIcon(slot)
             },
-            Choice(getString(R.string.icon_auto), store.autoIcon(entry, launcherTheme), source == null) {
+            Choice(getString(R.string.icon_auto), store.autoIcon(entry), source == null) {
                 store.useAutomaticIcon(slot)
             }
         )
@@ -495,6 +664,29 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        val picked = data?.data
+        if (resultCode == RESULT_OK && picked != null) {
+            when (requestCode) {
+                REQ_VEHICLE_PHOTO -> {
+                    Thread {
+                        val ok = vehicle.importPhoto(picked)
+                        handler.post {
+                            toast(getString(if (ok) R.string.vehicle_photo_ok else R.string.import_invalid))
+                            vehicle.render()
+                        }
+                    }.start()
+                    return
+                }
+                REQ_BACKUP -> {
+                    toast(getString(if (Backup.export(this, prefs, store, FAVORITE_SLOTS, picked)) R.string.backup_ok else R.string.import_error))
+                    return
+                }
+                REQ_RESTORE -> {
+                    confirmRestore(picked)
+                    return
+                }
+            }
+        }
         if (requestCode != REQ_IMPORT_ICON) return
         val slot = pendingIconSlot
         pendingIconSlot = -1
@@ -522,24 +714,21 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_PENDING_SLOT, pendingIconSlot)
+        mapCard?.onSaveInstanceState(outState)
     }
 
     // ---------------------------------------------------------------- menu Paramètres
 
     private fun showLauncherMenu() {
-        val current = ThemeManager.current(this)
         val actions = listOf<Pair<CharSequence, () -> Unit>>(
-            getString(R.string.menu_theme, getString(current.labelRes)) to { showThemeChooser() },
+            getString(R.string.menu_edit_home) to { showEditHome() },
             getString(R.string.menu_day_night, getString(ThemeManager.modeLabelRes(ThemeManager.dayNightMode(this)))) to {
                 showDayNightChooser()
             },
+            getString(R.string.menu_backup) to { pickFile(REQ_BACKUP, "application/json", "nissan-launcher-favoris.json") },
+            getString(R.string.menu_restore) to { pickFile(REQ_RESTORE, "application/json") },
             getString(R.string.menu_reset_favorites) to { confirmResetFavorites() },
-            getString(R.string.menu_reset_theme) to {
-                if (ThemeManager.current(this).key != ThemeManager.THEMES[0].key) {
-                    ThemeManager.reset(this)
-                    recreate()
-                }
-            },
+            getString(R.string.menu_diagnostic) to { startActivity(Intent(this, DiagnosticActivity::class.java)) },
             getString(R.string.menu_android_settings) to { openAndroidSettings() }
         )
         dialog()
@@ -549,17 +738,57 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun showThemeChooser() {
-        val themes = ThemeManager.THEMES
-        val currentIndex = themes.indexOfFirst { it.key == ThemeManager.current(this).key }
-        val names = themes.map { getString(it.labelRes) as CharSequence }.toTypedArray()
+    /**
+     * Édition de l'accueil (lot 1) : transparence, carte véhicule, photo, Domicile/Bureau, application de guidage.
+     * À utiliser véhicule à l'arrêt : aucun signal fiable de l'état du véhicule n'est disponible pour le vérifier.
+     */
+    private fun showEditHome() {
+        val glass = ThemeManager.GLASS_LEVELS
+        val currentGlass = glass.firstOrNull { it.first == ThemeManager.glassAlpha(this) } ?: glass[0]
+        val actions = mutableListOf<Pair<CharSequence, () -> Unit>>(
+            getString(R.string.edit_transparency, getString(currentGlass.second)) to {
+                val next = glass[(glass.indexOf(currentGlass) + 1) % glass.size]
+                ThemeManager.setGlassAlpha(this, next.first)
+                applyGlassAlpha()
+                showEditHome()
+            }
+        )
+        if (vehicle.exists) {
+            actions += getString(if (vehicle.visible) R.string.vehicle_hide else R.string.vehicle_show) to {
+                vehicle.visible = !vehicle.visible
+                vehicle.render()
+            }
+            actions += getString(R.string.vehicle_choose_photo) to { pickFile(REQ_VEHICLE_PHOTO, "image/*") }
+        }
+        actions += getString(R.string.dest_home) + " : " + (destinations.describe(Destinations.HOME) ?: "—") to { editDestination(Destinations.HOME) }
+        actions += getString(R.string.dest_work) + " : " + (destinations.describe(Destinations.WORK) ?: "—") to { editDestination(Destinations.WORK) }
+        actions += getString(R.string.edit_nav_app, getString(
+            if (destinations.navApp() == Destinations.APP_WAZE) R.string.nav_app_waze else R.string.nav_app_maps
+        )) to { destinations.chooseNavApp { } }
+        actions += getString(R.string.edit_reset_display) to {
+            ThemeManager.setGlassAlpha(this, 255)
+            vehicle.visible = true
+            vehicle.clearPhoto()
+            vehicle.render()
+            applyGlassAlpha()
+        }
         dialog()
-            .setTitle(R.string.choose_theme)
-            .setSingleChoiceItems(names, currentIndex) { d, which ->
-                d.dismiss()
-                if (which != currentIndex) {
-                    ThemeManager.set(this, themes[which].key)
+            .setTitle(R.string.edit_home_title)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(R.string.close, null)
+            .show()
+    }
+
+    private fun confirmRestore(uri: Uri) {
+        dialog()
+            .setTitle(R.string.menu_restore)
+            .setMessage(R.string.restore_confirm)
+            .setPositiveButton(R.string.restore) { _, _ ->
+                if (Backup.import(this, prefs, store, FAVORITE_SLOTS, uri)) {
+                    toast(getString(R.string.restore_ok))
                     recreate()
+                } else {
+                    toast(getString(R.string.restore_invalid))
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -693,7 +922,7 @@ class MainActivity : Activity() {
         val c = controller
         val duration = c?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         val state = c?.playbackState
-        val visible = duration > 0 && state != null && state.position >= 0
+        val visible = showProgress && duration > 0 && state != null && state.position >= 0
         val vis = if (visible) View.VISIBLE else View.GONE
         mediaProgress?.visibility = vis
         mediaPosition?.visibility = vis
@@ -740,10 +969,12 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Sans lecture en cours : favori 2 (Nissan Média par défaut), sinon dernier lecteur utilisé. */
     private fun openLastMediaApp() {
-        val pkg = prefs.getString(KEY_LAST_MEDIA, null)
+        val pkg = store.packageAt(SLOT_MEDIA) ?: prefs.getString(KEY_LAST_MEDIA, null)
         if (pkg == null || !Apps.launch(this, pkg)) {
-            startActivity(Intent(this, AppDrawerActivity::class.java))
+            if (store.packageAt(SLOT_MEDIA) == null) pickFavorite(SLOT_MEDIA)
+            else startActivity(Intent(this, AppDrawerActivity::class.java))
         }
     }
 
@@ -756,7 +987,12 @@ class MainActivity : Activity() {
                 lastWeatherUpdate = System.currentTimeMillis()
                 handler.post {
                     weatherIcon.text = r.icon
-                    weatherText.text = getString(R.string.weather_format, r.temperature, r.label)
+                    weatherText.text = getString(R.string.weather_format, r.temperature)
+                    weatherDetails?.let { v ->
+                        val show = resources.getBoolean(R.bool.show_weather_details) && r.humidity != null && r.wind != null
+                        v.visibility = if (show) View.VISIBLE else View.GONE
+                        if (show) v.text = getString(R.string.weather_details, r.humidity, r.wind)
+                    }
                 }
             } catch (e: Exception) {
                 handler.post {

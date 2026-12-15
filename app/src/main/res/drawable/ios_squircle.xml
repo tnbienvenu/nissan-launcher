@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Généré par scripts/gen_family_res.py -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item><shape android:shape="rectangle"><gradient android:angle="270" android:startColor="?attr/nlGlyphBgTop" android:endColor="?attr/nlGlyphBgBottom" /><corners android:radius="@dimen/squircle_radius" /></shape></item>
-  <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="@dimen/squircle_gloss_bottom"><shape android:shape="rectangle"><gradient android:angle="270" android:startColor="#66FFFFFF" android:endColor="#00FFFFFF" /><corners android:radius="@dimen/squircle_radius" /></shape></item>
-</layer-list>

@@ -14,8 +14,10 @@ MIN_TOUCH_DP = 64.0
 TOLERANCE_DP = 0.75  # arrondis de conversion px → dp
 
 REQUIRED = {
-    "home": ["clockTime", "clockDate", "weatherIcon", "weatherText", "mediaCard", "mediaArt", "mediaSource",
-             "mediaTitle", "mediaArtist", "btnPrev", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings"],
+    # mediaSource et la progression existent partout mais sont masquées au palier compact (absentes du relevé)
+    "home": ["clockTime", "clockDate", "weatherIcon", "weatherText", "mediaCard", "mediaArt",
+             "mediaTitle", "btnPrev", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings",
+             "railNav", "railPhone", "mapCard", "btnHome", "btnWork"],
     "drawer": ["search", "btnClose", "grid"],
 }
 

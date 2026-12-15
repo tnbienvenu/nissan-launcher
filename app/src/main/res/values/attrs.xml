@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Généré par scripts/gen_themes.py — couleurs de thème lues via ?attr/… -->
+<!-- Couleurs de l'interface, définies par Theme.Cockpit.Jour / Nuit. Généré par scripts/gen_cockpit.py -->
 <resources>
     <attr name="nlBgTop" format="color" />
     <attr name="nlEnd" format="color" />
@@ -35,6 +35,12 @@
     <attr name="nlProgress" format="color" />
     <attr name="nlProgressTrack" format="color" />
     <attr name="nlAmbient" format="color" />
-    <!-- true : fond clair, icônes sombres dans la barre de navigation (Android 8.1+) -->
+    <attr name="nlAccentText" format="color" />
+    <attr name="nlAccentFill" format="color" />
+    <attr name="nlOnAccentFill" format="color" />
+    <attr name="nlPanel" format="color" />
+    <attr name="nlEdgeDark" format="color" />
+    <attr name="nlShadow" format="color" />
+    <attr name="nlMapHeader" format="color" />
     <attr name="nlLightBars" format="boolean" />
 </resources>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <integer name="cols_ntg">6</integer>
-    <integer name="cols_mbux">6</integer>
-    <integer name="cols_obsidian">6</integer>
-    <integer name="cols_glacier">6</integer>
-    <integer name="cols_ios">6</integer>
-    <integer name="cols_aurora">6</integer>
-</resources>
