@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par scripts/gen_cockpit.py -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item><shape android:shape="rectangle"><gradient android:angle="290" android:startColor="#FF0E2138" android:endColor="#FF081321" /></shape></item>
+  <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#FF0E2138" android:endColor="#FF081321" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.78" android:centerY="0.16" android:gradientRadius="520dp" android:startColor="#FF123C6B" android:endColor="#00000000" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.16" android:centerY="0.92" android:gradientRadius="460dp" android:startColor="#FF1A3A68" android:endColor="#00000000" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.5" android:centerY="0.5" android:gradientRadius="320dp" android:startColor="#FF0A1A2E" android:endColor="#00000000" /></shape></item>

@@ -220,7 +220,7 @@ def gen_drawables():
 </layer-list>''')
     for mode, c in WINDOW.items():
         w(f"ck_window_{mode.lower()}", f'''<layer-list {A}>
-  <item><shape android:shape="rectangle"><gradient android:angle="290" android:startColor="{c['top']}" android:endColor="{c['bottom']}" /></shape></item>
+  <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="{c['top']}" android:endColor="{c['bottom']}" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.78" android:centerY="0.16" android:gradientRadius="520dp" android:startColor="{c['b1']}" android:endColor="#00000000" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.16" android:centerY="0.92" android:gradientRadius="460dp" android:startColor="{c['b2']}" android:endColor="#00000000" /></shape></item>
   <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="0.5" android:centerY="0.5" android:gradientRadius="320dp" android:startColor="{c['b3']}" android:endColor="#00000000" /></shape></item>
