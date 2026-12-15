@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Éléments affichés au palier compact (< 400 dp). Généré par scripts/gen_cockpit.py -->
+<resources>
+    <bool name="show_progress">false</bool>
+    <bool name="show_weather_details">false</bool>
+    <bool name="show_vehicle_hint">false</bool>
+</resources>

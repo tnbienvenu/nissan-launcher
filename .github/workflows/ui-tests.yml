@@ -2,7 +2,7 @@ name: Tests visuels (API 24-33)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, glacier-cockpit ]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,25 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      # Clé de signature fixe (v2.0) : uniquement si les secrets existent ; sinon clé de debug.
+      - name: Clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signature : clé fixe"
+          else
+            echo "Signature : clé de debug (secret KEYSTORE_B64 absent)"
+          fi
+
       - name: Compiler l'APK de test
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: gradle :app:assembleDebug :stubs:assembleDebug --no-daemon
 
       - name: Contrastes des couleurs
@@ -48,7 +66,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          target: default
+          # image Google (services Play) pour Android 7 et 10 ; image standard pour Android 13 (démarrage plus fiable)
+          target: ${{ matrix.api-level == 33 && 'default' || 'google_apis' }}
           arch: x86_64
           profile: pixel_c
           disable-animations: true
@@ -77,4 +96,4 @@ jobs:
           git init -q -b captures
           git add -A
           git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Captures API ${{ matrix.api-level }} — ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:refs/heads/captures-api${{ matrix.api-level }}
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:refs/heads/${{ github.ref_name == 'main' && 'captures' || 'captures-v2' }}-api${{ matrix.api-level }}

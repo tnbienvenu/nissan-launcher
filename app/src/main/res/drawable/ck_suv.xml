@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par scripts/gen_cockpit.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="110dp" android:viewportWidth="200" android:viewportHeight="110">
+  <path android:fillColor="#33000000" android:pathData="M12,98 a90,7 0 1,0 180,0 a90,7 0 1,0 -180,0z" />
+  <path android:fillColor="#FF9EAABA" android:pathData="M10,78 L10,64 C10,57 15,54 24,52 L44,49 L62,27 C66,22 71,20 80,20 L150,20 C158,20 163,23 167,29 L180,50 C188,52 192,56 192,63 L192,80 C192,84 189,86 185,86 L16,86 C12,86 10,83 10,78 Z" />
+  <path android:fillColor="#C72C3846" android:pathData="M66,30 C69,26 72,25 78,25 L106,25 L106,49 L50,49 Z" />
+  <path android:fillColor="#C72C3846" android:pathData="M112,25 L146,25 C152,25 156,27 159,32 L170,49 L112,49 Z" />
+  <path android:fillColor="#66FFFFFF" android:pathData="M14,65.2 L190,65.2 L190,66.8 L14,66.8 Z" />
+  <path android:fillColor="#592C3846" android:pathData="M10,73.5 L192,73.5 L192,78.5 L10,78.5 Z" />
+  <path android:fillColor="#FF2C3846" android:pathData="M33,88 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0z" />
+  <path android:fillColor="#FFB9C2CD" android:pathData="M41.5,88 a8.5,8.5 0 1,0 17.0,0 a8.5,8.5 0 1,0 -17.0,0z" />
+  <path android:fillColor="#FF2C3846" android:pathData="M139,88 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0z" />
+  <path android:fillColor="#FFB9C2CD" android:pathData="M147.5,88 a8.5,8.5 0 1,0 17.0,0 a8.5,8.5 0 1,0 -17.0,0z" />
+  <path android:fillColor="#FFF6F7F9" android:pathData="M181,56 L191,56 L191,61 L181,61 Z" />
+  <path android:fillColor="#FFD9534F" android:pathData="M11,56 L19,56 L19,62 L11,62 Z" />
+  <path android:fillColor="#992C3846" android:pathData="M78,15 L142,15 L142,18 L78,18 Z" />
+</vector>

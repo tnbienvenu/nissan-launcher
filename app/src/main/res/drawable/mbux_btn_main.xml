@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Généré par scripts/gen_family_res.py -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/nlRipple">
-  <item><shape android:shape="oval"><gradient android:angle="270" android:startColor="?attr/nlAccentTop" android:endColor="?attr/nlAccentBottom" /><stroke android:width="2dp" android:color="?attr/nlAccent" /></shape></item>
-</ripple>

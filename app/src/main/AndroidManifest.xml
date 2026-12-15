@@ -2,12 +2,43 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v2.0 : position sur la carte (demandée à l'exécution), états réseau et Bluetooth -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- Carte affichée si l'écran la gère ; aucune exigence de GPS pour l'installation -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <!-- Android 11+ : permet de voir les applications installées -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- v2.0 : guidage, téléphone, assistant vocal -->
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.waze" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="google.navigation" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="waze" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 
@@ -17,6 +48,9 @@
         android:roundIcon="@drawable/ic_launcher"
         android:theme="@style/LauncherTheme"
         android:supportsRtl="true">
+
+        <!-- Clé Maps SDK injectée à la compilation (secret CI) ; vide = carte remplacée par un raccourci -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsApiKey}" />
 
         <activity
             android:name=".MainActivity"
@@ -40,6 +74,11 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".DiagnosticActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
 
         <!-- Nécessaire pour lire la musique en cours (widget musique) -->
         <service

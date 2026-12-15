@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Éléments affichés au palier moyen (400–539 dp, AI Box). Généré par scripts/gen_cockpit.py -->
+<resources>
+    <bool name="show_progress">true</bool>
+    <bool name="show_weather_details">false</bool>
+    <bool name="show_vehicle_hint">false</bool>
+</resources>

@@ -90,7 +90,7 @@ PY
 )
     if [ -n "$XY" ]; then
       adb shell input tap $XY
-      sleep 2
+      sleep 3
       adb exec-out screencap -p > "$OUT/drawer_$TAG.png"
       adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
       adb pull /sdcard/ui.xml "$OUT/drawer_$TAG.xml" >/dev/null 2>&1
@@ -121,7 +121,7 @@ done
 } >> "$REPORT"
 adb shell settings put system font_scale 1.0
 
-set_prefs() {  # $1 = thème, $2 = jour|nuit ; favoris de démonstration recalculés au démarrage
+set_prefs() {  # $1 = ancien thème v1.4 (doit être ignoré : test de migration), $2 = jour|nuit
   adb shell am force-stop "$PKG"
   printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n    <string name="theme">%s</string>\n    <string name="day_night">%s</string>\n</map>\n' "$1" "$2" \
     | adb shell "run-as $PKG sh -c 'mkdir -p shared_prefs && cat > shared_prefs/launcher.xml'"
@@ -138,15 +138,16 @@ for cfg in 800x480:240 800x480:160 1024x600:160 1280x720:240; do
   SIZE=${cfg%%:*}; DPI=${cfg##*:}; W=${SIZE%%x*}; H=${SIZE##*x}
   adb shell wm size "$SIZE"
   adb shell wm density "$DPI"
-  for THEME in ntg_chrome mbux_sapphire obsidian glacier ios_glass samsung_aurora; do
+  sleep 3  # laisser l'écran se redessiner après le changement de résolution (sinon 1re capture noire)
+  for THEME in ios_glass; do  # v2.0 : une seule interface ; ancienne valeur « ios_glass » conservée pour tester la migration
     for MODE in jour nuit; do
-      TAG="theme_${THEME}_${MODE}_${SIZE}_${DPI}dpi"
+      TAG="cockpit_${MODE}_${SIZE}_${DPI}dpi"
       set_prefs "$THEME" "$MODE"
       adb logcat -c
       adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
       sleep 4
       snap "$TAG"
-      python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Thème $THEME $MODE · $SIZE · ${DPI} dpi" >> "$REPORT" \
+      python3 scripts/ui_check.py "$OUT/$TAG.xml" "$DPI" "$W" "$H" home "Cockpit $MODE · $SIZE · ${DPI} dpi" >> "$REPORT" \
         || FAILS=$((FAILS + 1))
       if adb logcat -d -b crash | grep -q "$PKG"; then
         adb logcat -d -b crash > "$OUT/crash_$TAG.txt"
@@ -170,20 +171,30 @@ tap() {  # $1 = dump, $2 = id|text, $3 = valeur ; renvoie 1 si introuvable
   [ -n "$XY" ] || return 1
   adb shell input tap $XY
 }
-for THEME in ntg_chrome samsung_aurora; do
-  set_prefs "$THEME" jour
+for THEME in jour nuit; do
+  set_prefs ntg_chrome "$THEME"
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
   sleep 3
   snap "${THEME}_home"
   # Tiroir d'applications
-  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 2; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
+  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 3; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
     echo "- ${THEME}_drawer.png : tiroir d'applications" >> "$REPORT"; fi
   # Menu Paramètres puis sélecteur de thème
   if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2; snap "${THEME}_settings"
     echo "- ${THEME}_settings.png : menu Paramètres" >> "$REPORT"
-    if tap "$OUT/${THEME}_settings.xml" text "Thème"; then sleep 2; snap "${THEME}_themes"
-      echo "- ${THEME}_themes.png : sélecteur de thèmes" >> "$REPORT"; adb shell input keyevent 4; sleep 1
+    if tap "$OUT/${THEME}_settings.xml" text "Modifier l"; then sleep 2; snap "${THEME}_edit_home"
+      echo "- ${THEME}_edit_home.png : modifier l'accueil" >> "$REPORT"; adb shell input keyevent 4; sleep 1
     else adb shell input keyevent 4; sleep 1; fi
+    if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2
+      adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/_menu.xml" >/dev/null 2>&1
+      if tap "$OUT/_menu.xml" text "Diagnostic"; then sleep 3; snap "${THEME}_diagnostic"
+        echo "- ${THEME}_diagnostic.png : écran Diagnostic" >> "$REPORT"; adb shell input keyevent 4; sleep 1
+      else adb shell input keyevent 4; sleep 1; fi
+    fi
+  fi
+  # Domicile non défini : la saisie s'ouvre
+  if tap "$OUT/${THEME}_home.xml" id btnHome; then sleep 2; snap "${THEME}_domicile"
+    echo "- ${THEME}_domicile.png : saisie de l'adresse Domicile" >> "$REPORT"; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
   fi
   # Appui long sur le 1er favori → menu de personnalisation → grille d'icônes
   XY=$(python3 scripts/ui_tap.py "$OUT/${THEME}_home.xml" id favIcon)

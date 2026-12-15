@@ -1,4 +1,4 @@
-# Nissan Launcher — audit, contrôles et réserves (v1.1 à v1.4)
+# Nissan Launcher — audit, contrôles et réserves (v1.1 à v2.0)
 
 ## 1. Contrats préservés (vérifiés automatiquement sur toutes les variantes de layout)
 
@@ -167,3 +167,38 @@ Ces chiffres sont des estimations. Seules les captures du banc de test font foi.
 - palier compact (écrans de moins de 400 dp de haut) : disposition simplifiée commune, aux couleurs de chaque thème ;
 - Aurora reste turquoise ; la variante bleu pastel n'est pas intégrée ;
 - une capture prise sur l'AI Box elle-même reste nécessaire pour confirmer le palier choisi et l'absence de barre système.
+
+## 9. v2.0 — Glacier Smart Cockpit
+
+Jalons : 1) audit et étude Google Maps, 2) maquettes liquid glass validées, 3) périmètre Kotlin/Gradle validé, 4) développement sur la branche `glacier-cockpit` (retour arrière : branche `release-1.4`).
+
+| Changement | Détail |
+|---|---|
+| Interface | une mise en page par palier (`layout/` compact, `layout-h400dp/` AI Box et grand), style jour/nuit unique ; les six anciens thèmes et leurs générateurs sont retirés |
+| Dépendance | `play-services-maps:20.1.0`, seule ajoutée ; minSdk 24, targetSdk 34 inchangés |
+| Carte | `MapCard.kt` : MapView et son cycle de vie, position (LocationManager, sans bibliothèque supplémentaire), recentrage, trafic, style nuit, marges pour l'attribution Google ; bandeaux d'état ; raccourci explicite sans clé ou sans services Google Play |
+| Destinations | `Destinations.kt` : Domicile/Bureau saisis par l'utilisateur, stockés localement, guidage par intent `google.navigation:` ou `waze://` |
+| États réseau | `StatusIndicators.kt` : Wi-Fi, données, Bluetooth (sans permission d'exécution) |
+| Véhicule | `VehicleCard.kt` : illustration seulement, photo de l'utilisateur en option |
+| Sauvegarde | `Backup.kt` : export/import JSON des favoris (images comprises) et réglages |
+| Diagnostic | `DiagnosticActivity.kt` : Android, écran, services Google Play, clé Maps, GPS, assistant, téléphone |
+| Migration | `theme` ignoré mais conservé ; `fav_N`, `favLabel_N`, `favIcon_N`, `day_night` inchangés |
+| Signature | clé fixe lue dans les secrets CI ; repli sur la clé de debug |
+
+**Défauts trouvés par le banc et corrigés** :
+- plantage Android 7 : angle de dégradé non multiple de 45° ;
+- plantage Android 7 : dégradé à couleur centrale coloré par le thème ;
+- bandeau de carte de 48 dp au lieu de 64 dp ;
+- bouton « Suivant » rogné sur colonne étroite ;
+- raccourcis compacts sous 64 dp avec la barre de navigation ;
+- date écrasée avec la police à 130 %.
+
+**Réserves v2.0** :
+- Sans le secret `MAPS_API_KEY`, la carte n'est pas testée en conditions réelles : le banc vérifie l'état « Ouvrir Google Maps ».
+- La carte vivante et ses bandeaux restent à vérifier sur le boîtier, ou au banc une fois la clé fournie.
+- Le bandeau de guidage (« Dans 400 m… ») n'est pas reproduit : seul le Navigation SDK, payant au-delà de 1 000 destinations par mois, le permettrait.
+- Les widgets Android tiers (AppWidgetHost) sont reportés au lot 2.
+- L'édition de l'accueil se fait par menu (transparence, véhicule, photo, adresses), et non par la surcouche de la maquette.
+- Pas de blocage automatique en roulant : aucun signal fiable de l'état du véhicule n'est disponible.
+- Palier compact : pochette, source, bouton précédent et progression masqués faute de hauteur. L'assistant et le véhicule sont masqués.
+- Première installation de la v2.0 : désinstaller la v1.4 (changement de clé de signature). Les mises à jour suivantes conservent les réglages.

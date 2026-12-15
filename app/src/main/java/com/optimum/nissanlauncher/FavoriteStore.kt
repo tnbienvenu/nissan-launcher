@@ -119,7 +119,7 @@ class FavoriteStore(private val ctx: Context, private val prefs: SharedPreferenc
         private fun keyIcon(slot: Int) = "favIcon_$slot"
     }
 
-    private val iconDir: File by lazy { File(ctx.filesDir, "icons").apply { mkdirs() } }
+    val iconDir: File by lazy { File(ctx.filesDir, "icons").apply { mkdirs() } }
 
     // ------------------------------------------------------------ lecture
 
@@ -133,8 +133,8 @@ class FavoriteStore(private val ctx: Context, private val prefs: SharedPreferenc
 
     fun displayLabel(slot: Int, entry: AppEntry): String = customLabel(slot) ?: entry.label
 
-    fun displayIcon(slot: Int, entry: AppEntry, theme: ThemeManager.LauncherTheme): Drawable {
-        val source = prefs.getString(keyIcon(slot), null) ?: return autoIcon(entry, theme)
+    fun displayIcon(slot: Int, entry: AppEntry): Drawable {
+        val source = prefs.getString(keyIcon(slot), null) ?: return autoIcon(entry)
         return when {
             source == SOURCE_APP -> entry.icon
             source.startsWith("ntg:") -> {
@@ -149,14 +149,15 @@ class FavoriteStore(private val ctx: Context, private val prefs: SharedPreferenc
                 val file = File(iconDir, source.removePrefix("file:"))
                 BitmapFactory.decodeFile(file.path)?.let { BitmapDrawable(ctx.resources, it) } ?: entry.icon
             }
-            else -> autoIcon(entry, theme)
+            else -> autoIcon(entry)
         }
     }
 
     /** Icône automatique : suit le thème actif. */
-    fun autoIcon(entry: AppEntry, theme: ThemeManager.LauncherTheme): Drawable {
+    fun autoIcon(entry: AppEntry): Drawable {
         val name = autoNtgName(entry) ?: return entry.icon
-        val res = if (theme.usesNtgIcons) NTG_ICONS.firstOrNull { it.key == name }?.drawableRes else GLYPH_BY_NTG[name]
+        // Glacier Smart Cockpit : icônes automatiques = PNG NTG (pictogrammes réservés au choix manuel)
+        val res = NTG_ICONS.firstOrNull { it.key == name }?.drawableRes
         return res?.let { ctx.getDrawable(it) } ?: entry.icon
     }
 
