@@ -66,7 +66,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          target: google_apis
+          # image Google (services Play) pour Android 7 et 10 ; image standard pour Android 13 (démarrage plus fiable)
+          target: ${{ matrix.api-level == 33 && 'default' || 'google_apis' }}
           arch: x86_64
           profile: pixel_c
           disable-animations: true

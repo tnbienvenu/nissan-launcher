@@ -7,7 +7,7 @@
     <dimen name="corner_m">12dp</dimen>
     <dimen name="corner_chip">16dp</dimen>
     <dimen name="rail_w">64dp</dimen>
-    <dimen name="top_h">48dp</dimen>
+    <dimen name="top_h">50dp</dimen>
     <dimen name="touch">64dp</dimen>
     <dimen name="cover">40dp</dimen>
     <dimen name="cover_corner">10dp</dimen>
@@ -15,15 +15,18 @@
     <dimen name="shortcut_w">0dp</dimen>
     <dimen name="shortcut_icon">28dp</dimen>
     <dimen name="status_icon">14dp</dimen>
-    <dimen name="map_header_h">40dp</dimen>
+    <dimen name="map_header_h">64dp</dimen>
     <dimen name="map_pad_bottom">74dp</dimen>
-    <dimen name="banner_top">46dp</dimen>
+    <dimen name="banner_top">68dp</dimen>
+    <dimen name="map_controls_top">66dp</dimen>
+    <dimen name="art_pad">8dp</dimen>
     <dimen name="glyph">26dp</dimen>
     <dimen name="rail_icon">28dp</dimen>
     <dimen name="media_icon_padding">19dp</dimen>
     <dimen name="media_button">64dp</dimen>
     <dimen name="card_pad">8dp</dimen>
     <dimen name="media_gap">2dp</dimen>
+    <dimen name="text_clock">24dp</dimen>
     <dimen name="search_height">64dp</dimen>
     <dimen name="drawer_column">104dp</dimen>
     <dimen name="drawer_icon">44dp</dimen>
@@ -33,7 +36,6 @@
     <dimen name="corner_card">14dp</dimen>
     <dimen name="corner_tile">14dp</dimen>
     <dimen name="corner_button">18dp</dimen>
-    <dimen name="text_clock">28sp</dimen>
     <dimen name="text_date">13sp</dimen>
     <dimen name="text_title">18sp</dimen>
     <dimen name="text_main">18sp</dimen>

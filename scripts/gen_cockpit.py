@@ -124,19 +124,22 @@ def gen_values():
 # ------------------------------------------------------------------ dimensions (3 paliers)
 DIMS = {  # nom : (compact, moyen, grand)
     "pad": (6, 12, 16), "gap": (6, 10, 12), "corner_l": (14, 18, 18), "corner_m": (12, 16, 16), "corner_chip": (16, 20, 20),
-    "rail_w": (64, 84, 96), "top_h": (48, 76, 96), "touch": (64, 64, 64),
+    "rail_w": (64, 84, 96), "top_h": (50, 76, 96), "touch": (64, 64, 64),
     "cover": (40, 96, 132), "cover_corner": (10, 16, 16), "mic_circle": (0, 52, 56),
     "shortcut_w": (0, 84, 96), "shortcut_icon": (28, 40, 52), "status_icon": (14, 18, 20),
-    "map_header_h": (40, 48, 48), "map_pad_bottom": (74, 0, 0), "banner_top": (46, 58, 58),
+    "map_header_h": (64, 64, 64), "map_pad_bottom": (74, 0, 0), "banner_top": (68, 72, 72),
+    "map_controls_top": (66, 70, 70), "art_pad": (8, 22, 30),
     "glyph": (26, 28, 30), "rail_icon": (28, 30, 30), "media_icon_padding": (19, 19, 19), "media_button": (64, 64, 68),
     "card_pad": (8, 12, 14), "media_gap": (2, 10, 18),
+    # horloge en dp : taille fixe, indépendante de la taille de police système (évite le débordement à 130 %)
+    "text_clock": (24, 40, 52),
     # tiroir
     "search_height": (64, 64, 64), "drawer_column": (104, 120, 140), "drawer_icon": (44, 52, 60),
     "drawer_tile_min_height": (96, 112, 128), "card_gap": (5, 8, 10), "screen_padding": (6, 12, 16),
     "corner_card": (14, 18, 18), "corner_tile": (14, 16, 18), "corner_button": (18, 20, 22),
 }
 SP = {
-    "text_clock": (28, 40, 52), "text_date": (13, 15, 15), "text_title": (18, 20, 24), "text_main": (18, 18, 18),
+    "text_date": (13, 15, 15), "text_title": (18, 20, 24), "text_main": (18, 18, 18),
     "text_sec": (14, 15, 16), "text_small": (12, 13, 13), "text_temp": (22, 30, 30), "text_weather_icon": (22, 30, 34),
     "text_body": (14, 16, 18), "text_caption": (12, 14, 16),
 }

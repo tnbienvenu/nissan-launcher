@@ -2,8 +2,9 @@
 <resources>
     <string name="app_name">Nissan Launcher</string>
 
-    <string name="weather_loading">Météo…</string>
-    <string name="weather_unavailable">Météo indisponible</string>
+    <string name="weather_loading">— °C</string>
+    <string name="weather_unavailable">— °C</string>
+    <string name="weather_place_unavailable">Abidjan · météo indisponible</string>
     <!-- Compact : température seule ; les paliers moyen/grand ajoutent le libellé (values-h400dp) -->
     <string name="weather_format" formatted="true">%1$d °C</string>
 

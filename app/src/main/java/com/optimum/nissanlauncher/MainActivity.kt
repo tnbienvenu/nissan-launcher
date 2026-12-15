@@ -34,6 +34,7 @@ import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import java.util.Locale
 
@@ -214,6 +215,7 @@ class MainActivity : Activity() {
         bindCockpit()
         initDefaultFavorites()
 
+        fitMediaControls()
         mapCard = MapCard(this, ThemeManager.isNight(this)) { openSlotApp(SLOT_MAP) }.also { it.onCreate(savedInstanceState) }
         applyGlassAlpha()
     }
@@ -279,7 +281,7 @@ class MainActivity : Activity() {
         )
         for ((ids, labels) in defs) {
             val defined = destinations.get(ids.first) != null
-            findViewById<TextView?>(ids.second)?.setText(if (defined) labels.first else labels.second)
+            findViewById<TextView?>(ids.second)?.setText(labels.first)
             findViewById<ImageView>(ids.third).setImageResource(
                 if (defined) (if (ids.first == Destinations.HOME) R.drawable.ic_ck_home else R.drawable.ic_ck_work) else R.drawable.ic_ck_plus
             )
@@ -886,7 +888,7 @@ class MainActivity : Activity() {
     private fun renderMedia() {
         val c = controller
         if (c == null) {
-            mediaArt.setImageResource(R.drawable.ic_music)
+            setArtPlaceholder()
             btnPlay.setImageResource(R.drawable.ic_play)
             mediaSource.text = ""
             renderProgress()
@@ -908,13 +910,54 @@ class MainActivity : Activity() {
             ?: ""
         val art = md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: md?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        if (art != null) mediaArt.setImageBitmap(art) else mediaArt.setImageResource(R.drawable.ic_music)
+        if (art != null) {
+            mediaArt.imageTintList = null
+            mediaArt.setPadding(0, 0, 0, 0)
+            mediaArt.scaleType = ImageView.ScaleType.CENTER_CROP
+            mediaArt.setImageBitmap(art)
+        } else {
+            setArtPlaceholder()
+        }
         mediaSource.text = Apps.info(this, c.packageName)?.label ?: ""
 
         val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
         btnPlay.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
         handler.removeCallbacks(progressTicker)
         handler.post(progressTicker)
+    }
+
+    /** Pochette absente : note blanche sur dégradé (aucune image inventée). */
+    private fun setArtPlaceholder() {
+        val pad = resources.getDimensionPixelSize(R.dimen.art_pad)
+        mediaArt.setPadding(pad, pad, pad, pad)
+        mediaArt.scaleType = ImageView.ScaleType.FIT_CENTER
+        mediaArt.imageTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
+        mediaArt.setImageResource(R.drawable.ic_ck_music)
+    }
+
+    /**
+     * Colonne musique étroite (petits écrans) : la pochette rétrécit, puis disparaît, pour que
+     * les trois boutons gardent leur cible de 64 dp.
+     */
+    private fun fitMediaControls() {
+        val card = findViewById<View>(R.id.mediaCard)
+        card.post {
+            val d = resources.displayMetrics.density
+            val gap = resources.getDimensionPixelSize(R.dimen.media_gap)
+            val needed = (3 * 64 * d).toInt() + 2 * gap
+            val lp = mediaArt.layoutParams
+            val artMargin = (12 * d).toInt()
+            val available = card.width - card.paddingLeft - card.paddingRight - lp.width - artMargin
+            if (lp.width <= 0 || available >= needed || !showProgress) return@post
+            val newSize = lp.width - (needed - available)
+            if (newSize >= (48 * d).toInt()) {
+                lp.width = newSize
+                lp.height = newSize
+                mediaArt.layoutParams = lp
+            } else {
+                mediaArt.visibility = View.GONE
+            }
+        }
     }
 
     /** Barre de progression : masquée si le lecteur ne donne pas la durée (aucune valeur inventée). */
@@ -987,6 +1030,7 @@ class MainActivity : Activity() {
                 lastWeatherUpdate = System.currentTimeMillis()
                 handler.post {
                     weatherIcon.text = r.icon
+                    findViewById<TextView?>(R.id.weatherPlace)?.setText(R.string.weather_place)
                     weatherText.text = getString(R.string.weather_format, r.temperature)
                     weatherDetails?.let { v ->
                         val show = resources.getBoolean(R.bool.show_weather_details) && r.humidity != null && r.wind != null
@@ -996,7 +1040,10 @@ class MainActivity : Activity() {
                 }
             } catch (e: Exception) {
                 handler.post {
-                    if (lastWeatherUpdate == 0L) weatherText.setText(R.string.weather_unavailable)
+                    if (lastWeatherUpdate == 0L) {
+                        weatherText.setText(R.string.weather_unavailable)
+                        findViewById<TextView?>(R.id.weatherPlace)?.setText(R.string.weather_place_unavailable)
+                    }
                 }
             }
         }.start()
