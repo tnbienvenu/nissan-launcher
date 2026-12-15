@@ -90,7 +90,7 @@ PY
 )
     if [ -n "$XY" ]; then
       adb shell input tap $XY
-      sleep 2
+      sleep 3
       adb exec-out screencap -p > "$OUT/drawer_$TAG.png"
       adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
       adb pull /sdcard/ui.xml "$OUT/drawer_$TAG.xml" >/dev/null 2>&1
@@ -176,7 +176,7 @@ for THEME in jour nuit; do
   sleep 3
   snap "${THEME}_home"
   # Tiroir d'applications
-  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 2; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
+  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 3; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
     echo "- ${THEME}_drawer.png : tiroir d'applications" >> "$REPORT"; fi
   # Menu Paramètres puis sélecteur de thème
   if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2; snap "${THEME}_settings"

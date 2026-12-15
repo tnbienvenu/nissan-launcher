@@ -15,8 +15,9 @@ TOLERANCE_DP = 0.75  # arrondis de conversion px → dp
 
 REQUIRED = {
     # mediaSource et la progression existent partout mais sont masquées au palier compact (absentes du relevé)
-    "home": ["clockTime", "clockDate", "weatherIcon", "weatherText", "mediaCard", "mediaArt",
-             "mediaTitle", "btnPrev", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings",
+    # mediaArt et btnPrev sont volontairement masqués au palier compact (et la pochette sur colonne étroite)
+    "home": ["clockTime", "clockDate", "weatherIcon", "weatherText", "mediaCard",
+             "mediaTitle", "btnPlay", "btnNext", "favGrid", "btnApps", "btnSettings",
              "railNav", "railPhone", "mapCard", "btnHome", "btnWork"],
     "drawer": ["search", "btnClose", "grid"],
 }
