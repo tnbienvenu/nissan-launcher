@@ -2,33 +2,39 @@
 
 Écran d'accueil Android pour l'AI Box OttoAibox P3 Pro branché sur l'écran 8 pouces de la Nissan Rogue 2021 (affichage paysage).
 
-## Ce que fait l'écran d'accueil
+## Ce que fait l'écran d'accueil (v2.0 « Glacier Smart Cockpit »)
 
-- **Horloge, date et météo** (Abidjan, actualisée toutes les 30 minutes, sans clé API).
-- **Widget musique** : pochette, titre, artiste, boutons précédent / lecture-pause / suivant, barre de progression et durée quand le lecteur les fournit. Fonctionne avec Nissan Média, Spotify, YouTube Music, VLC, etc.
-- **6 raccourcis favoris** : appui = ouvrir l'app ; appui long = menu de personnalisation. À la première installation, Nissan Média, Google Maps, Waze, VLC, YouTube et Google Chrome sont placés automatiquement s'ils sont installés (une installation existante n'est jamais écrasée).
-- **6 identités graphiques**, chacune avec sa propre disposition et un mode jour et nuit : NTG Chrome (par défaut), MBUX Sapphire, Obsidian Black, Glacier Day, iOS Glass, Samsung Aurora.
-- Affichage **en français** (date, jours, mois), quelle que soit la langue de l'AI Box.
-- **Tiroir d'applications** avec recherche (appui long sur une app = infos de l'app).
-- Bouton **Paramètres** Android.
+Une seule interface en style « liquid glass » (panneaux translucides, sans flou ni animation), en mode **jour** et **nuit**, à trois tailles d'écran (compact, AI Box, grand).
+
+- **Rail gauche** : Navigation (Google Maps ou Waze), Musique, Téléphone, Applications, Paramètres.
+- **En haut** : assistant vocal (si le boîtier en propose un), météo d'Abidjan (Open-Meteo, sans clé), horloge et date en français, icônes Wi-Fi, Bluetooth et données mobiles réelles.
+- **Carte Google Maps** (Maps SDK) : votre position, recentrage, trafic, style nuit. Bandeaux « Localisation non autorisée », « Hors connexion » et « Position GPS indisponible ». Sans clé Maps ou sans services Google Play, la carte est remplacée par un bouton « Ouvrir Google Maps » (jamais de fausse carte).
+- **Domicile / Bureau** : adresses saisies par vous, conservées sur le boîtier seulement ; le guidage s'ouvre dans Google Maps ou Waze.
+- **Musique** : pochette, titre, artiste, précédent / lecture-pause / suivant, progression et durée si le lecteur les fournit.
+- **Véhicule** : silhouette neutre, remplaçable par votre photo (aucune donnée du véhicule n'est lue ni inventée).
+- **6 favoris** : favori 1 = carte Maps, favori 2 = carte musique (Nissan Média par défaut), favoris 3 à 6 = raccourcis (VLC, YouTube, Waze, Chrome par défaut, à la première installation seulement).
+- **Tiroir d'applications** avec recherche.
 
 ## Personnaliser (à l'arrêt)
 
-- **Appui long sur un raccourci** ouvre un menu pour :
-  - changer l'application ;
-  - renommer la tuile ;
-  - choisir une icône dans une grille : icône de l'application, icône automatique du thème, les 25 icônes NTG Chrome ou les 7 pictogrammes ;
-  - importer une image depuis la carte SD ou une clé USB (2 Mo maximum) ;
-  - revenir à l'origine ;
-  - vider l'emplacement.
-- **Paramètres** (barre du bas) ouvre un menu pour :
-  - choisir le **thème** parmi 6 : NTG Chrome, MBUX Sapphire, Obsidian, Glacier, iOS Glass, Samsung Aurora ;
-  - choisir le **mode d'affichage** : automatique (jour de 6 h 30 à 18 h 30), toujours jour ou toujours nuit ;
-  - réinitialiser les raccourcis ;
-  - revenir au thème par défaut ;
-  - ouvrir les Paramètres Android.
-- Un **appui long sur Paramètres** ouvre directement les Paramètres Android.
-- **Changer de thème ne touche pas aux favoris** : applications, ordre, noms et icônes choisies sont conservés. Seules les icônes « automatiques » suivent le thème (par exemple, Waze affiche l'icône PNG Waze en NTG Chrome et un pictogramme dans les autres thèmes).
+- **Appui long** sur un raccourci, sur le titre « Google Maps » ou sur la carte musique : changer l'application, renommer, choisir une icône (25 icônes NTG, pictogrammes, icône d'origine, automatique), importer une image, rétablir, vider.
+- **Appui long sur Domicile / Bureau** : modifier l'adresse ou enregistrer la position actuelle.
+- **Appui long sur la carte véhicule** : choisir une photo, revenir à la silhouette, masquer la carte.
+- **Paramètres** :
+  - Modifier l'accueil : transparence des panneaux, carte véhicule, photo, Domicile, Bureau, application de guidage ;
+  - Mode d'affichage : automatique (jour de 6 h 30 à 18 h 30), jour ou nuit ;
+  - Sauvegarder / Restaurer les favoris (fichier choisi par vous) ;
+  - Réinitialiser les raccourcis ; Diagnostic ; Paramètres Android.
+- Ces réglages sont à faire véhicule à l'arrêt : le boîtier ne fournit aucun signal fiable de l'état du véhicule, l'application ne peut donc pas les bloquer automatiquement en roulant.
+
+## Clés et secrets (compilation GitHub)
+
+| Secret GitHub | Rôle |
+|---|---|
+| `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | signature fixe : chaque mise à jour s'installe par-dessus la précédente sans perte de réglages |
+| `MAPS_API_KEY` | carte Google intégrée (Maps SDK, gratuit sur mobile) |
+
+Sans ces secrets, la compilation fonctionne quand même : signature de debug (changeante) et carte remplacée par le bouton « Ouvrir Google Maps ». La clé de signature n'est jamais placée dans le dépôt.
 
 ## Obtenir l'APK (compilation automatique GitHub)
 
@@ -53,39 +59,24 @@ Pour revenir à l'écran d'accueil d'origine : *Paramètres → Applications par
 
 Il installe d'abord des applications factices (Maps, Waze, VLC, YouTube, Chrome, « Nissan Média », module `stubs/`, jamais livré) pour que les favoris de démonstration apparaissent. Puis il prend des captures réelles :
 - de l'accueil et du tiroir en 800×480, 1024×600 et 1280×720, à plusieurs densités, police à 100 % et 130 % ;
-- des 6 thèmes en jour et en nuit, dans 4 configurations ;
-- du tiroir, du menu Paramètres, du sélecteur de thèmes, du menu de personnalisation et de la grille d'icônes.
+- de l'accueil en jour et en nuit, dans 4 configurations ;
+- du tiroir, du menu Paramètres, de « Modifier l'accueil », du Diagnostic, de la saisie de Domicile, du menu de personnalisation et de la grille d'icônes.
 
 Il vérifie aussi que toutes les zones tactiles font au moins 64 dp.
 
-Pour récupérer les résultats : onglet **Actions** → l'exécution → **Summary** pour le rapport. Les captures sont publiées sur les branches `captures-api24`, `captures-api29` et `captures-api33`. Le détail des contrôles et des réserves est dans `AUDIT.md`.
+Pour récupérer les résultats : onglet **Actions** → l'exécution → **Summary** pour le rapport. Les captures sont publiées sur les branches `captures-v2-api24`, `-api29` et `-api33` (v1.4 : `captures-api*`). Le détail des contrôles et des réserves est dans `AUDIT.md`.
 
 ## Modifier le design
 
-Tout l'aspect visuel est dans `app/src/main/res/` et est **généré par des scripts** (à relancer après modification) :
+Tout l'aspect visuel est généré par **`scripts/gen_cockpit.py`** (à relancer après modification) : couleurs jour/nuit (`values/attrs.xml`, `styles.xml`), dimensions des 3 paliers (`values*/dimens.xml`, `bools.xml`), fonds en verre `drawable/ck_*.xml`, pictogrammes `ic_ck_*`, silhouette `ck_suv`. Les mises en page sont `layout/activity_main.xml` (compact, < 400 dp de haut) et `layout-h400dp/activity_main.xml` (AI Box et grand). `scripts/contrast.py` contrôle les contrastes.
 
-| Script | Produit |
-|---|---|
-| `scripts/gen_themes.py` | `values/attrs.xml` et `values/styles.xml` : couleurs des 12 styles (6 thèmes × jour/nuit) |
-| `scripts/gen_family_res.py` | fonds et boutons de chaque thème (`drawable/<thème>_*.xml`), pictogrammes `ic_app_*`, dimensions des 3 paliers, nombre de colonnes |
-| `scripts/gen_layouts.py` | mises en page d'accueil `activity_main_<thème>.xml` et tuiles `item_fav_<thème>.xml` |
-| `scripts/contrast.py` | contrôle des contrastes (WCAG) des 12 styles |
+Règles Android 7 à respecter (plantages constatés) : pas de dégradé radial coloré par `?attr`, dégradés `?attr` à deux couleurs seulement, angles multiples de 45°.
 
-Trois paliers sont choisis automatiquement selon la hauteur de l'écran :
-
-| Dossier | Palier |
-|---|---|
-| `layout/` + `values/` | **compact** (moins de 400 dp de haut) |
-| `layout-h400dp/` + `values-h400dp/` | **moyen** (400 à 539 dp, cas de l'AI Box) |
-| `values-h540dp/` | **grand** (540 dp et plus) |
-
-Les 25 icônes NTG Chrome sont dans `drawable-nodpi/ntg_*.png`, copiées sans aucune modification.
-
-Règle à respecter : **garder tous les `android:id`** et leur type de vue dans chaque mise en page, sinon l'app plante au démarrage.
+Garder tous les `android:id` exigés par le code (liste en tête de `layout-h400dp/activity_main.xml`).
 
 ## Réglages dans le code
 
 - Position météo : `Weather.kt` (`LATITUDE`, `LONGITUDE`).
-- Applications favorites par défaut : `MainActivity.kt` (`DEFAULT_FAVORITES`).
-- Correspondance application → icône automatique : `FavoriteStore.kt` (`NTG_BY_PACKAGE`, `GLYPH_BY_NTG`).
+- Correspondance application → icône automatique : `FavoriteStore.kt` (`NTG_BY_PACKAGE`).
 - Horaires du mode automatique jour/nuit : `ThemeManager.kt` (`DAY_START_MIN`, `DAY_END_MIN`).
+- Favoris de démonstration : `MainActivity.kt` (`DEFAULT_MAP_APP`, `DEFAULT_SHORTCUTS`).
