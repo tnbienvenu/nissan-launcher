@@ -8,7 +8,8 @@
 
 Règles Android 7 (API 24) apprises en v1.4 :
   - aucun dégradé RADIAL coloré par ?attr (plantage) : fonds de fenêtre à couleurs fixes, une version jour et une nuit ;
-  - dégradés LINÉAIRES avec ?attr autorisés.
+  - dégradés LINÉAIRES avec ?attr autorisés, mais à DEUX couleurs seulement (centerColor + ?attr : plantage) ;
+  - angles de dégradé multiples de 45°.
 Effets uniquement statiques (pas de flou, pas d'animation).
 Usage : python3 scripts/gen_cockpit.py
 """
@@ -167,7 +168,7 @@ def glass(name, fill, radius="@dimen/corner_l", hi=True, shadow=True):
     if hi:  # reflet : clair en haut, transparent à partir du milieu
         layers.append(f'  <item{b} android:left="1dp" android:top="1dp" android:right="1dp"><shape android:shape="rectangle">'
                       f'<gradient android:angle="270" android:type="linear" android:startColor="?attr/nlCardTop" '
-                      f'android:centerColor="#00FFFFFF" android:endColor="#00FFFFFF" android:centerY="0.55" />'
+                      f'android:endColor="#00FFFFFF" />'
                       f'<corners android:radius="{radius}" /></shape></item>')
     w(name, f'<layer-list {A}>\n' + "\n".join(layers) + "\n</layer-list>")
 
