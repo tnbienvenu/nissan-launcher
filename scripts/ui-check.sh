@@ -138,6 +138,7 @@ for cfg in 800x480:240 800x480:160 1024x600:160 1280x720:240; do
   SIZE=${cfg%%:*}; DPI=${cfg##*:}; W=${SIZE%%x*}; H=${SIZE##*x}
   adb shell wm size "$SIZE"
   adb shell wm density "$DPI"
+  sleep 3  # laisser l'écran se redessiner après le changement de résolution (sinon 1re capture noire)
   for THEME in ios_glass; do  # v2.0 : une seule interface ; ancienne valeur « ios_glass » conservée pour tester la migration
     for MODE in jour nuit; do
       TAG="cockpit_${MODE}_${SIZE}_${DPI}dpi"
