@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Plus de place à partir du palier moyen : mention complète -->
-    <string name="maps_attribution">© OpenStreetMap contributors</string>
+    <string name="maps_attribution">©\u00A0OpenStreetMap\u00A0contributors</string>
 </resources>

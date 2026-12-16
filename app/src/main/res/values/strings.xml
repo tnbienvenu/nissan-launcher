@@ -117,7 +117,7 @@
     <string name="maps_open">Ouvrir Google Maps</string>
     <string name="maps_unavailable">Carte intégrée indisponible sur cet appareil</string>
     <string name="maps_you_are_here">Vous êtes ici</string>
-    <string name="maps_attribution">© OpenStreetMap</string>
+    <string name="maps_attribution">©\u00A0OpenStreetMap</string>
     <string name="maps_fullscreen">Carte en plein écran</string>
     <string name="maps_navigate">Naviguer</string>
     <string name="maps_recenter">Recentrer sur ma position</string>
