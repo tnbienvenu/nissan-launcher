@@ -11,8 +11,8 @@ android {
         applicationId = "com.optimum.nissanlauncher"
         minSdk = 24          // Android 7 et plus (AI Box : Android 10 à 13)
         targetSdk = 34
-        versionCode = 6
-        versionName = "2.0.0"
+        versionCode = 7
+        versionName = "2.0.1"
     }
 
     // Clé de signature FIXE (v2.0) : fichier et mots de passe fournis par la CI.
