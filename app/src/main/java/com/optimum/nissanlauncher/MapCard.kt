@@ -17,20 +17,11 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import android.graphics.Color
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.Outline
-import android.graphics.drawable.GradientDrawable
 import android.view.ViewOutlineProvider
-import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Marker
-import java.io.File
 
 /**
  * Carte de l'accueil : OpenStreetMap via osmdroid (gratuit, sans clé ni compte de facturation).
@@ -51,8 +42,8 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
         private const val KEY_ASKED = "location_asked"
         private const val GPS_TIMEOUT_MS = 45_000L
         private const val FIX_MAX_AGE_MS = 2 * 60_000L
-        private const val ZOOM_CITY = 12.0
-        private const val ZOOM_STREET = 16.0
+        private const val ZOOM_CITY = Osm.ZOOM_CITY
+        private const val ZOOM_STREET = Osm.ZOOM_STREET
         private val DEFAULT_CENTER = GeoPoint(Weather.LATITUDE, Weather.LONGITUDE) // Abidjan, avant la première position
     }
 
@@ -108,24 +99,10 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
         fallback.setOnClickListener { onOpenMaps() }
         activity.findViewById<View>(R.id.btnRecenter).setOnClickListener { recenter() }
         activity.findViewById<View>(R.id.btnTraffic)?.visibility = View.GONE   // pas de trafic sur OpenStreetMap
+        activity.findViewById<View>(R.id.btnMapFull)?.setOnClickListener { openFullscreen() }
         bannerAction.setOnClickListener { requestLocation(fromUser = true) }
         try {
-            configure()
-            val view = MapView(activity)
-            view.setTileSource(TileSourceFactory.MAPNIK)
-            view.setMultiTouchControls(true)
-            view.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            view.setTilesScaledToDpi(true)           // libellés lisibles sur l'écran 8 pouces
-            view.setMinZoomLevel(3.0)
-            view.setMaxZoomLevel(19.0)
-            view.setBackgroundColor(if (night) 0xFF1B2536.toInt() else 0xFFE8EEF5.toInt())
-            if (night) view.overlayManager.tilesOverlay.setColorFilter(nightFilter())
-            view.overlayManager.tilesOverlay.setLoadingBackgroundColor(if (night) 0xFF1B2536.toInt() else 0xFFE8EEF5.toInt())
-            view.overlayManager.tilesOverlay.setLoadingLineColor(Color.TRANSPARENT)
-            view.overlays.add(CopyrightOverlay(activity).apply {
-                setTextColor(if (night) 0xFFC9D4E3.toInt() else 0xFF3A4A60.toInt())
-                setTextSize(11)
-            })
+            val view = Osm.newMapView(activity, night, activity.resources.getDimensionPixelSize(R.dimen.map_header_h) + 2)
             val lat = prefs.getFloat(KEY_LAT, Float.NaN)
             val lng = prefs.getFloat(KEY_LNG, Float.NaN)
             view.controller.setZoom(prefs.getFloat(KEY_ZOOM, ZOOM_CITY.toFloat()).toDouble())
@@ -185,39 +162,6 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
 
     // ------------------------------------------------------------------ carte
 
-    /** osmdroid : identifiant de l'application (règles d'usage des tuiles OSM) et cache privé, sans permission de stockage. */
-    private fun configure() {
-        val cfg = Configuration.getInstance()
-        cfg.load(activity, activity.getSharedPreferences("osmdroid", Activity.MODE_PRIVATE))
-        val version = try {
-            @Suppress("DEPRECATION")
-            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
-        } catch (e: Exception) {
-            null
-        }
-        cfg.userAgentValue = activity.packageName + "/" + (version ?: "2")
-        val base = File(activity.cacheDir, "osmdroid")
-        cfg.osmdroidBasePath = base
-        cfg.osmdroidTileCache = File(base, "tiles")
-        cfg.tileFileSystemCacheMaxBytes = 120L * 1024 * 1024
-        cfg.tileFileSystemCacheTrimBytes = 90L * 1024 * 1024
-    }
-
-    /** Rendu nuit : tuiles inversées puis teintées bleu nuit (lisible sans éblouir). */
-    private fun nightFilter(): ColorMatrixColorFilter {
-        val invert = ColorMatrix(floatArrayOf(
-            -1f, 0f, 0f, 0f, 255f,
-            0f, -1f, 0f, 0f, 255f,
-            0f, 0f, -1f, 0f, 255f,
-            0f, 0f, 0f, 1f, 0f
-        ))
-        val desat = ColorMatrix().apply { setSaturation(0.35f) }
-        val tint = ColorMatrix().apply { setScale(0.78f, 0.86f, 1.0f, 1f) }
-        invert.postConcat(desat)
-        invert.postConcat(tint)
-        return ColorMatrixColorFilter(invert)
-    }
-
     /** La carte épouse les coins arrondis de la carte « verre ». */
     private fun roundCorners() {
         val r = activity.resources.getDimension(R.dimen.corner_l)
@@ -239,23 +183,21 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
     /** Point bleu « vous êtes ici ». */
     private fun showMe(location: Location) {
         val view = mapView ?: return
-        val marker = me ?: Marker(view).also { m ->
-            val d = activity.resources.displayMetrics.density
-            m.icon = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF1A73E8.toInt())
-                setStroke((3 * d).toInt(), Color.WHITE)
-                setSize((22 * d).toInt(), (22 * d).toInt())
-            }
-            m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-            m.setInfoWindow(null)
-            m.setOnMarkerClickListener { _, _ -> true }
-            m.title = activity.getString(R.string.maps_you_are_here)
-            view.overlays.add(m)
-            me = m
-        }
+        val marker = me ?: Osm.myMarker(activity, view).also { me = it }
         marker.position = GeoPoint(location.latitude, location.longitude)
         view.invalidate()
+    }
+
+    /** Carte plein écran (même carte, mêmes réglages), ouverte sur la vue en cours. */
+    private fun openFullscreen() {
+        val view = mapView ?: return
+        val c = view.mapCenter
+        activity.startActivity(
+            Intent(activity, MapFullscreenActivity::class.java)
+                .putExtra(MapFullscreenActivity.EXTRA_LAT, c.latitude)
+                .putExtra(MapFullscreenActivity.EXTRA_LNG, c.longitude)
+                .putExtra(MapFullscreenActivity.EXTRA_ZOOM, view.zoomLevelDouble)
+        )
     }
 
     private fun recenter() {

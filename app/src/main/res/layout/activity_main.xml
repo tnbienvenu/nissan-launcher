@@ -63,7 +63,7 @@
                         android:fontFamily="sans-serif-light" android:format12Hour="HH:mm" android:format24Hour="HH:mm"
                         android:includeFontPadding="false" android:maxLines="1" android:textColor="?attr/nlText" android:textSize="@dimen/text_clock" />
                     <TextClock android:id="@+id/clockDate" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                        android:layout_marginStart="10dp" android:ellipsize="end" android:format12Hour="EEEE d MMMM" android:format24Hour="EEEE d MMMM" android:maxLines="1"
+                        android:layout_marginStart="10dp" android:ellipsize="end" android:format12Hour="EEE d MMM" android:format24Hour="EEE d MMM" android:maxLines="1"
                         android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_date" />
                 </LinearLayout>
                 <ImageView android:id="@+id/statusWifi" android:layout_width="@dimen/status_icon" android:layout_height="@dimen/status_icon"
@@ -103,6 +103,13 @@
                     <TextView android:id="@+id/mapTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginStart="6dp" android:fontFamily="sans-serif-medium" android:maxLines="1"
                         android:text="@string/maps_title" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <FrameLayout android:id="@+id/btnMapFull" android:layout_width="64dp" android:layout_height="64dp"
+                        android:clickable="true" android:focusable="true" android:contentDescription="@string/maps_fullscreen"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless">
+                        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
+                            android:contentDescription="@null" android:src="@drawable/ic_ck_expand" android:tint="?attr/nlAccentText" />
+                    </FrameLayout>
                 </LinearLayout>
                 <LinearLayout android:id="@+id/mapControls" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_gravity="end|top" android:layout_marginEnd="6dp" android:layout_marginTop="@dimen/map_controls_top" android:orientation="vertical">

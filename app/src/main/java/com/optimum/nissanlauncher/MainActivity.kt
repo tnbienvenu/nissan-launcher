@@ -560,6 +560,8 @@ class MainActivity : Activity() {
             textSize = 20f
             minHeight = (64 * resources.displayMetrics.density).toInt()
             setSelection(text.length)
+            // Paysage : pas de saisie plein écran, la boîte de dialogue reste visible au-dessus du clavier
+            imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_ACTION_DONE
         }
         val container = FrameLayout(this).apply {
             setPadding(padding, padding / 2, padding, 0)
@@ -575,6 +577,9 @@ class MainActivity : Activity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .window?.setSoftInputMode(
+                android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+            )
     }
 
     /**

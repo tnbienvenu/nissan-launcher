@@ -75,6 +75,8 @@ class Destinations(private val activity: Activity) {
             textSize = 20f
             minHeight = (64 * density).toInt()
             setSelection(text.length)
+            // Paysage : pas de saisie plein écran, la boîte de dialogue reste visible au-dessus du clavier
+            imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_ACTION_DONE
         }
         val pad = (20 * density).toInt()
         val box = FrameLayout(activity).apply {
@@ -101,7 +103,9 @@ class Destinations(private val activity: Activity) {
                 onChanged()
             }
         }
-        builder.show()
+        builder.show().window?.setSoftInputMode(
+            android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        )
     }
 
     fun chooseNavApp(onChanged: () -> Unit) {

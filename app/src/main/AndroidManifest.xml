@@ -75,6 +75,11 @@
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <activity
+            android:name=".MapFullscreenActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
             android:name=".DiagnosticActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape" />

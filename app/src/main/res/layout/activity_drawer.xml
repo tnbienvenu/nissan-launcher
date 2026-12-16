@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:background="@drawable/ck_glass_strong"
             android:hint="@string/search_hint"
-            android:imeOptions="actionSearch"
+            android:imeOptions="actionSearch|flagNoExtractUi"
             android:inputType="text"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"

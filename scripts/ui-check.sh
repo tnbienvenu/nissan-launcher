@@ -177,8 +177,15 @@ for THEME in jour nuit; do
   sleep 3
   snap "${THEME}_home"
   # Tiroir d'applications
-  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 3; snap "${THEME}_drawer"; adb shell input keyevent 4; sleep 1
-    echo "- ${THEME}_drawer.png : tiroir d'applications" >> "$REPORT"; fi
+  if tap "$OUT/${THEME}_home.xml" id btnApps; then sleep 3; snap "${THEME}_drawer"
+    echo "- ${THEME}_drawer.png : tiroir d'applications" >> "$REPORT"
+    # Clavier : la recherche doit rester visible (pas de saisie plein écran en paysage)
+    if tap "$OUT/${THEME}_drawer.xml" id search; then sleep 3; snap "${THEME}_drawer_clavier"
+      echo "- ${THEME}_drawer_clavier.png : recherche avec le clavier ouvert" >> "$REPORT"; adb shell input keyevent 4; sleep 1; fi
+    adb shell input keyevent 4; sleep 1; fi
+  # Carte plein écran
+  if tap "$OUT/${THEME}_home.xml" id btnMapFull; then sleep 6; snap "${THEME}_carte_plein_ecran"
+    echo "- ${THEME}_carte_plein_ecran.png : carte OpenStreetMap plein écran" >> "$REPORT"; adb shell input keyevent 4; sleep 2; fi
   # Menu Paramètres puis sélecteur de thème
   if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2; snap "${THEME}_settings"
     echo "- ${THEME}_settings.png : menu Paramètres" >> "$REPORT"
