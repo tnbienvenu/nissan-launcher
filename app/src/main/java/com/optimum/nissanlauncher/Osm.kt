@@ -44,10 +44,10 @@ object Osm {
     }
 
     /**
-     * Crée la vue carte. [attributionTop] : marge haute de l'attribution, placée en haut à gauche
-     * (sous l'en-tête) pour ne jamais être cachée par les boutons du bas.
+     * Crée la vue carte. [attributionTop] : marge haute de l'attribution dessinée sur la carte (en haut à gauche),
+     * ou null quand l'écran l'affiche lui-même (en-tête de la carte d'accueil).
      */
-    fun newMapView(ctx: Context, night: Boolean, attributionTop: Int): MapView {
+    fun newMapView(ctx: Context, night: Boolean, attributionTop: Int?): MapView {
         configure(ctx)
         val view = MapView(ctx)
         view.setTileSource(TileSourceFactory.MAPNIK)
@@ -63,7 +63,7 @@ object Osm {
         tiles.setLoadingBackgroundColor(bg)
         tiles.setLoadingLineColor(Color.TRANSPARENT)
         val d = ctx.resources.displayMetrics.density
-        view.overlays.add(CopyrightOverlay(ctx).apply {
+        if (attributionTop != null) view.overlays.add(CopyrightOverlay(ctx).apply {
             setTextColor(if (night) 0xFFC9D4E3.toInt() else 0xFF3A4A60.toInt())
             setTextSize(11)
             setAlignBottom(false)

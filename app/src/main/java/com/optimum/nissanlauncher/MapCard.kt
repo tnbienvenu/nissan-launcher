@@ -102,7 +102,7 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
         activity.findViewById<View>(R.id.btnMapFull)?.setOnClickListener { openFullscreen() }
         bannerAction.setOnClickListener { requestLocation(fromUser = true) }
         try {
-            val view = Osm.newMapView(activity, night, activity.resources.getDimensionPixelSize(R.dimen.map_header_h) + 2)
+            val view = Osm.newMapView(activity, night, null)   // attribution dans l'en-tête (mapAttribution)
             val lat = prefs.getFloat(KEY_LAT, Float.NaN)
             val lng = prefs.getFloat(KEY_LNG, Float.NaN)
             view.controller.setZoom(prefs.getFloat(KEY_ZOOM, ZOOM_CITY.toFloat()).toDouble())

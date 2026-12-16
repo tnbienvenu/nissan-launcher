@@ -100,10 +100,15 @@
                     android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp">
                     <ImageView android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="@null"
                         android:src="@drawable/ic_ck_pin" android:tint="#FFE8453C" />
-                    <TextView android:id="@+id/mapTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp" android:fontFamily="sans-serif-medium" android:maxLines="1"
-                        android:text="@string/maps_title" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
-                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="6dp" android:orientation="vertical">
+                        <TextView android:id="@+id/mapTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium" android:maxLines="1"
+                            android:text="@string/maps_title" android:textColor="?attr/nlText" android:textSize="@dimen/text_main" />
+                        <!-- Attribution OpenStreetMap (licence ODbL), toujours visible -->
+                        <TextView android:id="@+id/mapAttribution" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxLines="1" android:text="@string/maps_attribution" android:textColor="?attr/nlSecondary" android:textSize="11sp" />
+                    </LinearLayout>
                     <FrameLayout android:id="@+id/btnMapFull" android:layout_width="64dp" android:layout_height="64dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="@string/maps_fullscreen"
                         android:foreground="?android:attr/selectableItemBackgroundBorderless">
