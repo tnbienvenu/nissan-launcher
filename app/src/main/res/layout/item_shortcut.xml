@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Raccourci (favoris 3 à 6), palier compact : icône à gauche du nom, tuile de 64 dp de haut au minimum. -->
+<!-- Raccourci (favoris 3 à 6), palier compact : icône à gauche du nom, sans cadre (zone tactile de 64 dp de haut au minimum). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp" android:layout_height="match_parent"
-    android:background="@drawable/ck_glass_strong" android:clickable="true" android:focusable="true"
-    android:foreground="?android:attr/selectableItemBackground"
+    android:background="@drawable/ck_rail_item" android:clickable="true" android:focusable="true"
     android:gravity="center_vertical" android:minHeight="64dp" android:orientation="horizontal"
     android:paddingEnd="6dp" android:paddingStart="8dp">
     <ImageView android:id="@+id/favIcon" android:layout_width="@dimen/shortcut_icon" android:layout_height="@dimen/shortcut_icon"

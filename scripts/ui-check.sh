@@ -194,6 +194,11 @@ for THEME in jour nuit; do
     else adb shell input keyevent 4; sleep 1; fi
     if tap "$OUT/${THEME}_home.xml" id btnSettings; then sleep 2
       adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/_menu.xml" >/dev/null 2>&1
+      if tap "$OUT/_menu.xml" text "Changer les applications"; then sleep 2; snap "${THEME}_changer_applis"
+        echo "- ${THEME}_changer_applis.png : changer les applications et le lecteur audio" >> "$REPORT"; adb shell input keyevent 4; sleep 1
+        tap "$OUT/${THEME}_home.xml" id btnSettings; sleep 2
+        adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/_menu.xml" >/dev/null 2>&1
+      fi
       if tap "$OUT/_menu.xml" text "Diagnostic"; then sleep 3; snap "${THEME}_diagnostic"
         echo "- ${THEME}_diagnostic.png : écran Diagnostic" >> "$REPORT"; adb shell input keyevent 4; sleep 1
       else adb shell input keyevent 4; sleep 1; fi

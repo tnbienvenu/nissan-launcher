@@ -459,7 +459,7 @@ class MainActivity : Activity() {
             val rowLayout = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-                    .apply { if (row == 1) topMargin = ((if (compact) 2 else 4) * resources.displayMetrics.density).toInt() }
+                    .apply { if (row == 1) topMargin = ((if (compact) 0 else 4) * resources.displayMetrics.density).toInt() }
             }
             for (col in 0 until 2) {
                 val slot = slots[row * 2 + col]
@@ -506,13 +506,38 @@ class MainActivity : Activity() {
 
     private fun dialog() = AlertDialog.Builder(this, R.style.LauncherDialog)
 
+    /** Liste des emplacements modifiables : les 4 raccourcis, le lecteur audio et l'application de navigation. */
+    private fun showChangeApps() {
+        fun labelOf(slot: Int): String =
+            store.packageAt(slot)?.let { Apps.info(this, it) }?.let { store.displayLabel(slot, it) } ?: "—"
+        val actions = mutableListOf<Pair<CharSequence, () -> Unit>>()
+        SHORTCUT_SLOTS.forEachIndexed { i, slot ->
+            actions += getString(R.string.shortcut_line, i + 1, labelOf(slot)) to { pickFavorite(slot) }
+        }
+        actions += getString(R.string.player_line, labelOf(SLOT_MEDIA)) to { pickFavorite(SLOT_MEDIA) }
+        actions += getString(R.string.nav_line, getString(
+            if (destinations.navApp() == Destinations.APP_WAZE) R.string.nav_app_waze else R.string.nav_app_maps
+        )) to { destinations.chooseNavApp { } }
+        dialog()
+            .setTitle(R.string.menu_change_apps)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(R.string.close, null)
+            .show()
+        toast(getString(R.string.change_apps_hint))
+    }
+
     private fun pickFavorite(slot: Int) {
         val apps = Apps.list(this)
         val labels = (listOf<CharSequence>(getString(R.string.clear_shortcut)) +
             apps.map { it.label }).toTypedArray()
+        val title = when (slot) {
+            SLOT_MEDIA -> getString(R.string.choose_player)
+            in SHORTCUT_SLOTS -> getString(R.string.choose_shortcut, slot - SHORTCUT_SLOTS.first + 1)
+            else -> getString(R.string.choose_shortcut, slot + 1)
+        }
 
         dialog()
-            .setTitle(getString(R.string.choose_shortcut, slot + 1))
+            .setTitle(title)
             .setItems(labels) { _, which ->
                 if (which == 0) store.clear(slot) else store.setApp(slot, apps[which - 1].packageName)
                 buildFavorites()
@@ -728,6 +753,8 @@ class MainActivity : Activity() {
 
     private fun showLauncherMenu() {
         val actions = listOf<Pair<CharSequence, () -> Unit>>(
+            getString(R.string.menu_change_apps) to { showChangeApps() },
+            getString(R.string.menu_change_player) to { pickFavorite(SLOT_MEDIA) },
             getString(R.string.menu_edit_home) to { showEditHome() },
             getString(R.string.menu_day_night, getString(ThemeManager.modeLabelRes(ThemeManager.dayNightMode(this)))) to {
                 showDayNightChooser()

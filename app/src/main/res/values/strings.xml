@@ -153,6 +153,13 @@
     <string name="vehicle_show">Afficher la carte véhicule</string>
     <string name="vehicle_photo_ok">Photo enregistrée</string>
 
+    <string name="menu_change_apps">Changer les applications</string>
+    <string name="menu_change_player">Changer le lecteur audio</string>
+    <string name="choose_player">Lecteur audio de l\'accueil</string>
+    <string name="shortcut_line">Raccourci %1$d : %2$s</string>
+    <string name="player_line">Lecteur audio : %1$s</string>
+    <string name="nav_line">Navigation : %1$s</string>
+    <string name="change_apps_hint">Astuce : un appui long sur une icône de l\'accueil permet aussi de la changer.</string>
     <string name="menu_edit_home">Modifier l\'accueil (à l\'arrêt)</string>
     <string name="menu_backup">Sauvegarder les favoris…</string>
     <string name="menu_restore">Restaurer les favoris…</string>
