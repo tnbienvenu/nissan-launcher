@@ -13,9 +13,6 @@ android {
         targetSdk = 34
         versionCode = 6
         versionName = "2.0.0"
-        // Clé Maps SDK : fournie par la CI (secret MAPS_API_KEY), jamais écrite dans le dépôt.
-        // Vide → la carte affiche le raccourci « Ouvrir Google Maps ».
-        manifestPlaceholders["mapsApiKey"] = System.getenv("MAPS_API_KEY") ?: ""
     }
 
     // Clé de signature FIXE (v2.0) : fichier et mots de passe fournis par la CI.
@@ -58,6 +55,7 @@ android {
 }
 
 dependencies {
-    // Seule dépendance ajoutée en v2.0 : carte Google (Maps SDK for Android, gratuit sur mobile).
-    implementation("com.google.android.gms:play-services-maps:20.1.0")
+    // Seule dépendance de la v2 : carte OpenStreetMap intégrée (osmdroid, Apache 2.0, aucune clé ni facturation).
+    // Remplace Maps SDK for Android, qui exige un compte de facturation Google Cloud.
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

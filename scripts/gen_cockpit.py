@@ -139,7 +139,7 @@ DIMS = {  # nom : (compact, moyen, grand)
     "corner_card": (14, 18, 18), "corner_tile": (14, 16, 18), "corner_button": (18, 20, 22),
 }
 SP = {
-    "text_date": (13, 15, 15), "text_title": (18, 20, 24), "text_main": (18, 18, 18),
+    "text_date": (15, 15, 15), "text_title": (18, 20, 24), "text_main": (18, 18, 18),
     "text_sec": (14, 15, 16), "text_small": (12, 13, 13), "text_temp": (22, 30, 30), "text_weather_icon": (22, 30, 34),
     "text_body": (14, 16, 18), "text_caption": (12, 14, 16),
 }

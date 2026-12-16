@@ -56,12 +56,14 @@
             <LinearLayout android:id="@+id/clockCard" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15"
                 android:layout_marginStart="@dimen/gap" android:background="@drawable/ck_glass" android:gravity="center_vertical"
                 android:orientation="horizontal" android:paddingEnd="8dp" android:paddingStart="@dimen/card_pad">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <!-- Palier compact : heure et date sur une seule ligne (la date ne peut plus être coupée en bas) -->
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:baselineAligned="true" android:orientation="horizontal">
                     <TextClock android:id="@+id/clockTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-light" android:format12Hour="HH:mm" android:format24Hour="HH:mm"
                         android:includeFontPadding="false" android:maxLines="1" android:textColor="?attr/nlText" android:textSize="@dimen/text_clock" />
-                    <TextClock android:id="@+id/clockDate" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:ellipsize="end" android:format12Hour="EEEE d MMMM" android:format24Hour="EEEE d MMMM" android:maxLines="1"
+                    <TextClock android:id="@+id/clockDate" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="10dp" android:ellipsize="end" android:format12Hour="EEEE d MMMM" android:format24Hour="EEEE d MMMM" android:maxLines="1"
                         android:textColor="?attr/nlSecondary" android:textSize="@dimen/text_date" />
                 </LinearLayout>
                 <ImageView android:id="@+id/statusWifi" android:layout_width="@dimen/status_icon" android:layout_height="@dimen/status_icon"

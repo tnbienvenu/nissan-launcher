@@ -17,33 +17,43 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.GoogleMapOptions
-import com.google.android.gms.maps.MapView
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapStyleOptions
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
+import android.view.ViewOutlineProvider
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.Marker
+import java.io.File
 
 /**
- * Carte Google de l'accueil (Maps SDK for Android) : position, recentrage, trafic, style nuit.
- * Aucun itinéraire ni guidage ici : le guidage s'ouvre dans Google Maps ou Waze (Destinations).
+ * Carte de l'accueil : OpenStreetMap via osmdroid (gratuit, sans clé ni compte de facturation).
+ * Position en direct, recentrage, rendu nuit. Aucun itinéraire ici : le guidage s'ouvre dans
+ * Google Maps ou Waze (Destinations, en-tête de la carte).
  *
  * États affichés (bandeau, la carte reste utilisable) : localisation non autorisée > hors connexion > GPS indisponible.
- * Sans clé Maps ou sans services Google Play : raccourci explicite « Ouvrir Google Maps » (jamais de fausse carte).
+ * Si la carte ne peut pas être créée : raccourci explicite « Ouvrir Google Maps » (jamais de fausse carte).
+ * Attribution « © OpenStreetMap contributors » toujours visible (licence ODbL).
  */
 class MapCard(private val activity: Activity, private val night: Boolean, private val onOpenMaps: () -> Unit) {
 
     companion object {
         const val REQ_LOCATION = 51
-        private const val KEY_STATE = "map_state"
-        private const val KEY_TRAFFIC = "map_traffic"
+        private const val KEY_LAT = "map_lat"
+        private const val KEY_LNG = "map_lng"
+        private const val KEY_ZOOM = "map_zoom"
         private const val KEY_ASKED = "location_asked"
         private const val GPS_TIMEOUT_MS = 45_000L
         private const val FIX_MAX_AGE_MS = 2 * 60_000L
-        private val DEFAULT_CENTER = LatLng(Weather.LATITUDE, Weather.LONGITUDE) // Abidjan, avant la première position
+        private const val ZOOM_CITY = 12.0
+        private const val ZOOM_STREET = 16.0
+        private val DEFAULT_CENTER = GeoPoint(Weather.LATITUDE, Weather.LONGITUDE) // Abidjan, avant la première position
     }
 
     private val prefs = activity.getSharedPreferences("launcher", Activity.MODE_PRIVATE)
@@ -56,10 +66,9 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
     private val bannerSub: TextView = activity.findViewById(R.id.mapBannerSub)
     private val bannerAction: View = activity.findViewById(R.id.mapBannerAction)
     private val controls: View = activity.findViewById(R.id.mapControls)
-    private val btnTraffic: View? = activity.findViewById(R.id.btnTraffic)
 
     private var mapView: MapView? = null
-    private var map: GoogleMap? = null
+    private var me: Marker? = null
     private var online = true
     private var startedAt = 0L
     private var centeredOnce = false
@@ -73,9 +82,10 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
             lastFix = location
+            showMe(location)
             if (!centeredOnce) {
                 centeredOnce = true
-                map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), 15f))
+                mapView?.controller?.animateTo(GeoPoint(location.latitude, location.longitude), ZOOM_STREET, 800L)
             }
             renderBanner()
         }
@@ -94,60 +104,73 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
 
     // ------------------------------------------------------------------ cycle de vie
 
-    fun onCreate(savedState: Bundle?) {
+    fun onCreate(@Suppress("UNUSED_PARAMETER") savedState: Bundle?) {
         fallback.setOnClickListener { onOpenMaps() }
         activity.findViewById<View>(R.id.btnRecenter).setOnClickListener { recenter() }
-        btnTraffic?.setOnClickListener { toggleTraffic() }
+        activity.findViewById<View>(R.id.btnTraffic)?.visibility = View.GONE   // pas de trafic sur OpenStreetMap
         bannerAction.setOnClickListener { requestLocation(fromUser = true) }
-
-        val reason = unavailableReason()
-        if (reason != null) {
-            showFallback(reason)
-            return
-        }
         try {
-            val options = GoogleMapOptions()
-                .camera(CameraPosition.fromLatLngZoom(DEFAULT_CENTER, 12f))
-                .compassEnabled(true)
-                .mapToolbarEnabled(false)
-                .zoomControlsEnabled(false)
-            val view = MapView(activity, options)
-            view.onCreate(savedState?.getBundle(KEY_STATE))
+            configure()
+            val view = MapView(activity)
+            view.setTileSource(TileSourceFactory.MAPNIK)
+            view.setMultiTouchControls(true)
+            view.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+            view.setTilesScaledToDpi(true)           // libellés lisibles sur l'écran 8 pouces
+            view.setMinZoomLevel(3.0)
+            view.setMaxZoomLevel(19.0)
+            view.setBackgroundColor(if (night) 0xFF1B2536.toInt() else 0xFFE8EEF5.toInt())
+            if (night) view.overlayManager.tilesOverlay.setColorFilter(nightFilter())
+            view.overlayManager.tilesOverlay.setLoadingBackgroundColor(if (night) 0xFF1B2536.toInt() else 0xFFE8EEF5.toInt())
+            view.overlayManager.tilesOverlay.setLoadingLineColor(Color.TRANSPARENT)
+            view.overlays.add(CopyrightOverlay(activity).apply {
+                setTextColor(if (night) 0xFFC9D4E3.toInt() else 0xFF3A4A60.toInt())
+                setTextSize(11)
+            })
+            val lat = prefs.getFloat(KEY_LAT, Float.NaN)
+            val lng = prefs.getFloat(KEY_LNG, Float.NaN)
+            view.controller.setZoom(prefs.getFloat(KEY_ZOOM, ZOOM_CITY.toFloat()).toDouble())
+            view.controller.setCenter(if (lat.isNaN() || lng.isNaN()) DEFAULT_CENTER else GeoPoint(lat.toDouble(), lng.toDouble()))
             container.addView(view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            roundCorners()
             mapView = view
-            view.getMapAsync { m -> onMapReady(m) }
         } catch (e: Throwable) {
             mapView = null
-            showFallback(activity.getString(R.string.maps_no_play))
+            showFallback(activity.getString(R.string.maps_unavailable))
         }
     }
 
-    fun onStart() = mapView?.onStart()
+    fun onStart() {}
 
     fun onResume() {
         mapView?.onResume()
         if (!available) return
         startedAt = System.currentTimeMillis()
         if (hasPermission()) startLocation() else if (!prefs.getBoolean(KEY_ASKED, false)) requestLocation(fromUser = false)
+        lastFix?.let { showMe(it) }
         handler.removeCallbacks(gpsCheck)
         handler.post(gpsCheck)
     }
 
     fun onPause() {
-        mapView?.onPause()
+        mapView?.let { view ->
+            val c = view.mapCenter
+            prefs.edit().putFloat(KEY_LAT, c.latitude.toFloat()).putFloat(KEY_LNG, c.longitude.toFloat())
+                .putFloat(KEY_ZOOM, view.zoomLevelDouble.toFloat()).apply()
+            view.onPause()
+        }
         handler.removeCallbacks(gpsCheck)
         stopLocation()
     }
 
-    fun onStop() = mapView?.onStop()
-    fun onDestroy() = mapView?.onDestroy()
-    fun onLowMemory() = mapView?.onLowMemory()
+    fun onStop() {}
+    fun onDestroy() {
+        mapView?.onDetach()
+        mapView = null
+    }
+    fun onLowMemory() {}
 
-    fun onSaveInstanceState(out: Bundle) {
-        val view = mapView ?: return
-        val state = Bundle()
-        view.onSaveInstanceState(state)
-        out.putBundle(KEY_STATE, state)
+    fun onSaveInstanceState(@Suppress("UNUSED_PARAMETER") out: Bundle) {
+        // centre et zoom sont mémorisés dans les préférences (onPause)
     }
 
     fun setOnline(value: Boolean) {
@@ -156,29 +179,54 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
     }
 
     fun onPermissionsResult() {
-        if (hasPermission()) {
-            enableMyLocation()
-            startLocation()
-        }
+        if (hasPermission()) startLocation()
         renderBanner()
     }
 
     // ------------------------------------------------------------------ carte
 
-    private fun unavailableReason(): String? {
-        val key = try {
-            activity.packageManager.getApplicationInfo(activity.packageName, PackageManager.GET_META_DATA)
-                .metaData?.getString("com.google.android.geo.API_KEY")
+    /** osmdroid : identifiant de l'application (règles d'usage des tuiles OSM) et cache privé, sans permission de stockage. */
+    private fun configure() {
+        val cfg = Configuration.getInstance()
+        cfg.load(activity, activity.getSharedPreferences("osmdroid", Activity.MODE_PRIVATE))
+        val version = try {
+            @Suppress("DEPRECATION")
+            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
         } catch (e: Exception) {
             null
         }
-        if (key.isNullOrBlank()) return activity.getString(R.string.maps_no_key)
-        val play = try {
-            GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity)
-        } catch (e: Throwable) {
-            ConnectionResult.SERVICE_MISSING
+        cfg.userAgentValue = activity.packageName + "/" + (version ?: "2")
+        val base = File(activity.cacheDir, "osmdroid")
+        cfg.osmdroidBasePath = base
+        cfg.osmdroidTileCache = File(base, "tiles")
+        cfg.tileFileSystemCacheMaxBytes = 120L * 1024 * 1024
+        cfg.tileFileSystemCacheTrimBytes = 90L * 1024 * 1024
+    }
+
+    /** Rendu nuit : tuiles inversées puis teintées bleu nuit (lisible sans éblouir). */
+    private fun nightFilter(): ColorMatrixColorFilter {
+        val invert = ColorMatrix(floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f
+        ))
+        val desat = ColorMatrix().apply { setSaturation(0.35f) }
+        val tint = ColorMatrix().apply { setScale(0.78f, 0.86f, 1.0f, 1f) }
+        invert.postConcat(desat)
+        invert.postConcat(tint)
+        return ColorMatrixColorFilter(invert)
+    }
+
+    /** La carte épouse les coins arrondis de la carte « verre ». */
+    private fun roundCorners() {
+        val r = activity.resources.getDimension(R.dimen.corner_l)
+        container.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, r)
+            }
         }
-        return if (play == ConnectionResult.SUCCESS) null else activity.getString(R.string.maps_no_play)
+        container.clipToOutline = true
     }
 
     private fun showFallback(reason: String) {
@@ -188,37 +236,26 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
         banner.visibility = View.GONE
     }
 
-    private fun onMapReady(m: GoogleMap) {
-        map = m
-        m.uiSettings.isMyLocationButtonEnabled = false   // bouton « recentrer » du launcher (64 dp)
-        m.uiSettings.isZoomControlsEnabled = false
-        m.uiSettings.isMapToolbarEnabled = false
-        m.isTrafficEnabled = prefs.getBoolean(KEY_TRAFFIC, true)
-        updateTrafficButton()
-        if (night) {
-            try {
-                m.setMapStyle(MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_night))
-            } catch (e: Exception) {
-                // style par défaut si le fichier est illisible
+    /** Point bleu « vous êtes ici ». */
+    private fun showMe(location: Location) {
+        val view = mapView ?: return
+        val marker = me ?: Marker(view).also { m ->
+            val d = activity.resources.displayMetrics.density
+            m.icon = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF1A73E8.toInt())
+                setStroke((3 * d).toInt(), Color.WHITE)
+                setSize((22 * d).toInt(), (22 * d).toInt())
             }
+            m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            m.setInfoWindow(null)
+            m.setOnMarkerClickListener { _, _ -> true }
+            m.title = activity.getString(R.string.maps_you_are_here)
+            view.overlays.add(m)
+            me = m
         }
-        // Marges : bandeau de titre en haut, boutons à droite ; le logo et l'attribution Google restent visibles.
-        val res = activity.resources
-        m.setPadding(0, res.getDimensionPixelSize(R.dimen.map_header_h), 0, res.getDimensionPixelSize(R.dimen.map_pad_bottom))
-        enableMyLocation()
-        lastFix?.let { m.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), 15f)) }
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun enableMyLocation() {
-        val m = map ?: return
-        if (hasPermission()) {
-            try {
-                m.isMyLocationEnabled = true
-            } catch (e: SecurityException) {
-                // permission retirée entre-temps
-            }
-        }
+        marker.position = GeoPoint(location.latitude, location.longitude)
+        view.invalidate()
     }
 
     private fun recenter() {
@@ -227,18 +264,7 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
             android.widget.Toast.makeText(activity, R.string.maps_position_unknown, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(fix.latitude, fix.longitude), 15f))
-    }
-
-    private fun toggleTraffic() {
-        val m = map ?: return
-        m.isTrafficEnabled = !m.isTrafficEnabled
-        prefs.edit().putBoolean(KEY_TRAFFIC, m.isTrafficEnabled).apply()
-        updateTrafficButton()
-    }
-
-    private fun updateTrafficButton() {
-        btnTraffic?.alpha = if (map?.isTrafficEnabled != false) 1f else 0.55f
+        mapView?.controller?.animateTo(GeoPoint(fix.latitude, fix.longitude), ZOOM_STREET, 600L)
     }
 
     // ------------------------------------------------------------------ position
@@ -275,6 +301,7 @@ class MapCard(private val activity: Activity, private val night: Boolean, privat
                     lm.getLastKnownLocation(provider)?.let { loc ->
                         if (lastFix == null || loc.time > lastFix!!.time) lastFix = loc
                     }
+                    lastFix?.let { showMe(it) }
                     lm.requestLocationUpdates(provider, 5_000L, 5f, locationListener, Looper.getMainLooper())
                 }
             } catch (e: Exception) {

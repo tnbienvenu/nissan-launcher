@@ -36,7 +36,7 @@
     <dimen name="corner_card">14dp</dimen>
     <dimen name="corner_tile">14dp</dimen>
     <dimen name="corner_button">18dp</dimen>
-    <dimen name="text_date">13sp</dimen>
+    <dimen name="text_date">15sp</dimen>
     <dimen name="text_title">18sp</dimen>
     <dimen name="text_main">18sp</dimen>
     <dimen name="text_sec">14sp</dimen>

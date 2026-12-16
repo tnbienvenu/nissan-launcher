@@ -8,7 +8,7 @@ Une seule interface en style « liquid glass » (panneaux translucides, sans flo
 
 - **Rail gauche** : Navigation (Google Maps ou Waze), Musique, Téléphone, Applications, Paramètres.
 - **En haut** : assistant vocal (si le boîtier en propose un), météo d'Abidjan (Open-Meteo, sans clé), horloge et date en français, icônes Wi-Fi, Bluetooth et données mobiles réelles.
-- **Carte Google Maps** (Maps SDK) : votre position, recentrage, trafic, style nuit. Bandeaux « Localisation non autorisée », « Hors connexion » et « Position GPS indisponible ». Sans clé Maps ou sans services Google Play, la carte est remplacée par un bouton « Ouvrir Google Maps » (jamais de fausse carte).
+- **Carte OpenStreetMap intégrée** (osmdroid, gratuite, sans clé ni facturation) : votre position (point bleu), recentrage, rendu nuit, attribution « © OpenStreetMap contributors ». Bandeaux « Localisation non autorisée », « Hors connexion » et « Position GPS indisponible ». Pas d'info trafic. Toucher le titre « Carte » ouvre Google Maps ou Waze pour le guidage.
 - **Domicile / Bureau** : adresses saisies par vous, conservées sur le boîtier seulement ; le guidage s'ouvre dans Google Maps ou Waze.
 - **Musique** : pochette, titre, artiste, précédent / lecture-pause / suivant, progression et durée si le lecteur les fournit.
 - **Véhicule** : silhouette neutre, remplaçable par votre photo (aucune donnée du véhicule n'est lue ni inventée).
@@ -17,7 +17,7 @@ Une seule interface en style « liquid glass » (panneaux translucides, sans flo
 
 ## Personnaliser (à l'arrêt)
 
-- **Appui long** sur un raccourci, sur le titre « Google Maps » ou sur la carte musique : changer l'application, renommer, choisir une icône (25 icônes NTG, pictogrammes, icône d'origine, automatique), importer une image, rétablir, vider.
+- **Appui long** sur un raccourci, sur le titre « Carte » ou sur la carte musique : changer l'application, renommer, choisir une icône (25 icônes NTG, pictogrammes, icône d'origine, automatique), importer une image, rétablir, vider.
 - **Appui long sur Domicile / Bureau** : modifier l'adresse ou enregistrer la position actuelle.
 - **Appui long sur la carte véhicule** : choisir une photo, revenir à la silhouette, masquer la carte.
 - **Paramètres** :
@@ -32,9 +32,9 @@ Une seule interface en style « liquid glass » (panneaux translucides, sans flo
 | Secret GitHub | Rôle |
 |---|---|
 | `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | signature fixe : chaque mise à jour s'installe par-dessus la précédente sans perte de réglages |
-| `MAPS_API_KEY` | carte Google intégrée (Maps SDK, gratuit sur mobile) |
+| _(aucune clé carte)_ | la carte intégrée utilise OpenStreetMap (osmdroid), gratuit et sans clé |
 
-Sans ces secrets, la compilation fonctionne quand même : signature de debug (changeante) et carte remplacée par le bouton « Ouvrir Google Maps ». La clé de signature n'est jamais placée dans le dépôt.
+Sans ces secrets, la compilation fonctionne quand même : signature de debug (changeante). La clé de signature n'est jamais placée dans le dépôt.
 
 ## Obtenir l'APK (compilation automatique GitHub)
 

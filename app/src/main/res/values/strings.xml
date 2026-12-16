@@ -113,10 +113,10 @@
     <string name="status_mobile">Données mobiles</string>
     <string name="status_bluetooth">Bluetooth</string>
 
-    <string name="maps_title">Google Maps</string>
+    <string name="maps_title">Carte</string>
     <string name="maps_open">Ouvrir Google Maps</string>
-    <string name="maps_no_key">Carte intégrée indisponible : clé Maps non configurée</string>
-    <string name="maps_no_play">Carte intégrée indisponible : services Google Play absents</string>
+    <string name="maps_unavailable">Carte intégrée indisponible sur cet appareil</string>
+    <string name="maps_you_are_here">Vous êtes ici</string>
     <string name="maps_recenter">Recentrer sur ma position</string>
     <string name="maps_traffic">Afficher ou masquer le trafic</string>
     <string name="maps_position_unknown">Position encore inconnue</string>

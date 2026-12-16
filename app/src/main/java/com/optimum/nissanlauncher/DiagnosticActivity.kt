@@ -15,8 +15,6 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
 
 /**
  * Paramètres → Diagnostic : capacités réelles du boîtier (lecture seule).
@@ -90,19 +88,6 @@ class DiagnosticActivity : Activity() {
     private fun report(): List<Pair<String, String>> {
         val dm = resources.displayMetrics
         val cfg = resources.configuration
-        val play = try {
-            val code = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this)
-            if (code == ConnectionResult.SUCCESS) "disponibles (${version("com.google.android.gms")})"
-            else "indisponibles (code $code)"
-        } catch (e: Throwable) {
-            "indisponibles"
-        }
-        val key = try {
-            packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
-                .metaData?.getString("com.google.android.geo.API_KEY").isNullOrBlank().not()
-        } catch (e: Exception) {
-            false
-        }
         val lm = getSystemService(LOCATION_SERVICE) as? LocationManager
         val gpsHw = packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)
         val gpsOn = try { lm?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true } catch (e: Exception) { false }
@@ -122,8 +107,8 @@ class DiagnosticActivity : Activity() {
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             "Appareil" to "${Build.MANUFACTURER} ${Build.MODEL}",
             "Écran" to "${dm.widthPixels}×${dm.heightPixels} px · ${dm.densityDpi} dpi · ${cfg.screenWidthDp}×${cfg.screenHeightDp} dp utiles · palier $tier",
-            "Services Google Play" to play,
-            "Clé Maps configurée" to yes(key),
+            "Carte intégrée" to "OpenStreetMap (osmdroid), sans clé",
+            "Services Google Play" to version("com.google.android.gms"),
             "Google Maps" to version("com.google.android.apps.maps"),
             "Waze" to version("com.waze"),
             "Récepteur GPS" to yes(gpsHw),

@@ -50,7 +50,6 @@
         android:supportsRtl="true">
 
         <!-- Clé Maps SDK injectée à la compilation (secret CI) ; vide = carte remplacée par un raccourci -->
-        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsApiKey}" />
 
         <activity
             android:name=".MainActivity"
